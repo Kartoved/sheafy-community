@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sheafy" />
+    <meta name="theme-color" content="#161c28" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+    <title>Sheafy</title>
+    <!-- Self-hosted fonts (same-origin → works under COEP: require-corp; no Google leak).
+         Regenerate with: node deploy/fetch-fonts.mjs -->
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <script>
+      try {
+        // First paint — and the whole pre-unlock flow (seed setup, unlock), since
+        // useAppearance only mounts inside App. Default and fallback is the
+        // flagship 'onyx', same as useAppearance; keep the list in sync with THEMES.
+        var known = ['light', 'sheafy', 'onyx', 'ember', 'helm-lab', 'holo'];
+        var t = localStorage.getItem('theme');
+        if (known.indexOf(t) < 0) t = 'onyx';
+        if (t !== 'light') document.documentElement.setAttribute('data-theme', t);
+        var fs = localStorage.getItem('sn_font_size');
+        if (fs) {
+          document.documentElement.style.setProperty('--font-size-base', fs + 'px');
+          // Unitless scale (default size 15 → 1.0) drives the root font-size so
+          // the whole rem-based interface tracks the slider, not just note text.
+          document.documentElement.style.setProperty('--ui-scale', String(Number(fs) / 15));
+        }
+      } catch(e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

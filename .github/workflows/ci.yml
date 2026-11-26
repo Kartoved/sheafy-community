@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SOURCE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
+      - name: Verify development tools are excluded
+        run: |
+          if grep -REl '__stress(Test|Clean|Abort)|__benchAggregate' dist/assets --include='*.js'; then
+            exit 1
+          fi

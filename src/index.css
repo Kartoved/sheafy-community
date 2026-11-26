@@ -1,0 +1,2042 @@
+/* Fonts are self-hosted via <link href="/fonts/fonts.css"> in index.html
+   (same-origin → COEP-safe, no Google leak). Regenerate: node deploy/fetch-fonts.mjs */
+
+/* ── Lumen/Notion-style design tokens ────────────────────────────── */
+:root {
+  --bg:           #ffffff;
+  --bg-page:      #F7F6F3;
+  --bg-hover:     rgba(55, 53, 47, 0.06);
+  --bg-active:    rgba(55, 53, 47, 0.1);
+  --bg-aside:     #f7f6f3;
+  --text:         #37352f;
+  --text-sub:     #787774;
+  --text-faint:   #c4c4bd;
+  --accent:       #37352f;
+  --accent-warm:  #f5a623;
+  --accent-bg:    rgba(55, 53, 47, 0.06);
+  /* Shared "urgent orange" — streak flame, pomodoro work phase, todo dots.
+     Themes override this (Helm → vermilion) to keep their palette consistent. */
+  --sn-orange:    #f97316;
+  --line:         #e9e9e7;
+  --line-strong:  #d0cfcb;
+  --card-bg:      #ffffff;
+  --sidebar-bg:   #f7f6f3;
+  --radius:       4px;
+  --radius-lg:    6px;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'Courier New', monospace;
+  --shadow-sm:    0 1px 2px rgba(15, 15, 15, 0.05);
+  --shadow-md:    0 3px 12px rgba(15, 15, 15, 0.1), 0 1px 4px rgba(15, 15, 15, 0.06);
+  --shadow-lg:    0 8px 24px rgba(15, 15, 15, 0.12);
+  /* Status chip colors — neutral in light theme */
+  --chip-todo-bg:   rgba(224, 108, 117, 0.10);
+  --chip-todo-text: #e06c75;
+  --chip-doing-bg:  rgba(96, 149, 237, 0.10);
+  --chip-doing-text:#6095ed;
+  --chip-done-bg:   rgba(92, 158, 110, 0.10);
+  --chip-done-text: #5c9e6e;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Ember — warm dark, Todoist-style red-orange accent          ── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="ember"] {
+  /* ── Slate Navy — Cryfin-style dark fintech ── */
+  --bg:           #1e2840;
+  --bg-page:      #181f30;
+  --bg-hover:     rgba(255, 255, 255, 0.04);
+  --bg-active:    rgba(78, 180, 200, 0.12);
+  --bg-aside:     #141a28;
+  --text:         #e4eaf5;
+  --text-sub:     #98aac8;
+  --text-faint:   #6878a8;
+  --accent:       #4a7cf0;
+  --accent-warm:  #7aa0f0;
+  --accent-bg:    rgba(74, 124, 240, 0.12);
+  --line:         rgba(255, 255, 255, 0.06);
+  --line-strong:  rgba(255, 255, 255, 0.11);
+  --card-bg:      #1e2840;
+  --sidebar-bg:   #131926;
+  --radius:       10px;
+  --radius-lg:    16px;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'JetBrains Mono', monospace;
+  --shadow-sm:    0 1px 4px rgba(0, 0, 0, 0.45);
+  --shadow-md:    0 4px 20px rgba(0, 0, 0, 0.50), 0 1px 5px rgba(0, 0, 0, 0.30);
+  --shadow-lg:    0 12px 36px rgba(0, 0, 0, 0.65);
+  /* Status chips */
+  --chip-todo-bg:   rgba(220, 90, 80, 0.16);
+  --chip-todo-text: #e88880;
+  --chip-doing-bg:  rgba(74, 124, 240, 0.16);
+  --chip-doing-text:#7aa0f0;
+  --chip-done-bg:   rgba(100, 188, 148, 0.16);
+  --chip-done-text: #80c8a0;
+  /* Note left-border accents */
+  --note-accent-todo:     #c85858;
+  --note-accent-doing:    #4a7cf0;
+  --note-accent-done:     #60b888;
+  --note-accent-archived: #6878a8;
+  --note-accent-none:     transparent;
+}
+
+/* Ember: apply the same status-stripe rules as dark theme */
+[data-theme="ember"] .note-card-inner::before { content: none; }
+[data-theme="ember"] .note-card-inner[data-status="todo"]::before,
+[data-theme="ember"] .note-card-inner[data-status="doing"]::before,
+[data-theme="ember"] .note-card-inner[data-status="done"]::before,
+[data-theme="ember"] .note-card-inner[data-status="archived"]::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+}
+[data-theme="ember"] .note-card-inner[data-status="todo"]::before     { background: var(--note-accent-todo); }
+[data-theme="ember"] .note-card-inner[data-status="doing"]::before    { background: var(--note-accent-doing); }
+[data-theme="ember"] .note-card-inner[data-status="done"]::before     { background: var(--note-accent-done); }
+[data-theme="ember"] .note-card-inner[data-status="archived"]::before { background: var(--note-accent-archived); }
+
+[data-theme="ember"] .note-card-inner {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+[data-theme="ember"] .note-card-inner:hover {
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 22px rgba(0, 0, 0, 0.50);
+}
+
+/* Ember: header glass */
+[data-theme="ember"] .app-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Ember: sidebar */
+[data-theme="ember"] .feeds-sidebar {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Sheafy — warm graphite + gold signature (canonical dark)    ── */
+/*    One signature accent (gold) carries UI + gamification; statuses */
+/*    stay quiet so the feed reads calm, not like a stoplight.        */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="sheafy"] {
+  --bg:           #1e2433;       /* cool slate card — clearly lifted off the page */
+  --bg-page:      #161b27;       /* clean cool slate, not muddy/brown */
+  --bg-hover:     rgba(255, 255, 255, 0.05);
+  --bg-active:    rgba(185, 156, 87, 0.13);
+  --bg-aside:     #11151f;
+  --text:         #e8ecf4;       /* brighter, cleaner — kills the "muddy" read */
+  --text-sub:     #99a3ba;
+  --text-faint:   #565f78;
+  --accent:       #b99c57;       /* muted brass-gold — single signature (UI + gamification) */
+  --accent-warm:  #cfb478;       /* slightly brighter muted gold for highlights */
+  --accent-bg:    rgba(185, 156, 87, 0.13);
+  --sn-orange:    #e0913f;       /* amber — streak flame / pomodoro / urgency */
+  --line:         rgba(255, 255, 255, 0.08);
+  --line-strong:  rgba(255, 255, 255, 0.15);
+  --card-bg:      #1e2433;
+  --sidebar-bg:   #11151f;
+  --radius:       10px;
+  --radius-lg:    14px;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'JetBrains Mono', monospace;
+  --shadow-sm:    0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md:    0 4px 18px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.3);
+  --shadow-lg:    0 12px 36px rgba(0, 0, 0, 0.6);
+  /* Status — calm: todo neutral (the default inbox shouldn't shout),
+     doing blue, done green. Gold stays reserved for the accent. */
+  --chip-todo-bg:   rgba(255, 255, 255, 0.07);
+  --chip-todo-text: #aeb6c8;
+  --chip-doing-bg:  rgba(90, 140, 220, 0.16);
+  --chip-doing-text:#86a8e6;
+  --chip-done-bg:   rgba(93, 157, 111, 0.16);
+  --chip-done-text: #86c79a;
+  /* Note left-border accents */
+  --note-accent-todo:     #5d6580;
+  --note-accent-doing:    #5b87d6;
+  --note-accent-done:     #5d9d6f;
+  --note-accent-archived: #3c4458;
+  --note-accent-none:     transparent;
+}
+
+/* Sheafy: status stripe (same geometry as the other dark themes) */
+[data-theme="sheafy"] .note-card-inner::before { content: none; }
+[data-theme="sheafy"] .note-card-inner[data-status="todo"]::before,
+[data-theme="sheafy"] .note-card-inner[data-status="doing"]::before,
+[data-theme="sheafy"] .note-card-inner[data-status="done"]::before,
+[data-theme="sheafy"] .note-card-inner[data-status="archived"]::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+}
+[data-theme="sheafy"] .note-card-inner[data-status="todo"]::before     { background: var(--note-accent-todo); }
+[data-theme="sheafy"] .note-card-inner[data-status="doing"]::before    { background: var(--note-accent-doing); }
+[data-theme="sheafy"] .note-card-inner[data-status="done"]::before     { background: var(--note-accent-done); }
+[data-theme="sheafy"] .note-card-inner[data-status="archived"]::before { background: var(--note-accent-archived); }
+
+[data-theme="sheafy"] .note-card-inner {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+[data-theme="sheafy"] .note-card-inner:hover {
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 22px rgba(0, 0, 0, 0.5);
+}
+
+/* Sheafy: header + sidebar seams */
+[data-theme="sheafy"] .app-header {
+  border-bottom: 1px solid var(--line) !important;
+}
+[data-theme="sheafy"] .feeds-sidebar {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--line) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Onyx — near-black carbon + one muted teal accent            ── */
+/*    Insomniac-style: lots of air, hairline seams, single soft     */
+/*    teal signature. Calm focus tool.                              */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="onyx"] {
+  --bg:           #1f2636;       /* card — clean cool-navy step above the page */
+  --bg-page:      #161c28;       /* cool navy canvas (a real hue, not flat grey) */
+  --bg-hover:     rgba(255, 255, 255, 0.05);
+  --bg-active:    rgba(108, 155, 163, 0.14);
+  --bg-aside:     #11151f;
+  --text:         #e8ecf4;       /* brighter → crisper contrast (like Sheafy) */
+  --text-sub:     #99a3ba;       /* cool blue-grey, harmonises with the navy base */
+  --text-faint:   #565f78;
+  --accent:       #6c9ba3;       /* desaturated teal — single signature */
+  --accent-warm:  #88b8bf;
+  --accent-bg:    rgba(108, 155, 163, 0.14);
+  --sn-orange:    #d68a78;       /* muted coral — streak/pomodoro work/urgency */
+  /* Gamification tokens — collapse the default rainbow into our duo.
+     Other themes don't define these → inline var(--token, original) fallbacks
+     keep them unchanged; only Onyx remaps. */
+  --sn-success:   #6c9ba3;       /* teal — success / XP / streak / pomodoro break */
+  --sn-warn:      #e08a6a;       /* punchier coral — pomodoro overtime / warn */
+  --sn-skill:     #8b8fd0;       /* muted periwinkle — skills (neighbour of navy) */
+  --sn-skill-bg:  rgba(139, 143, 208, 0.14);
+  --sn-skill-line:rgba(139, 143, 208, 0.32);
+  --sn-danger:    #d9776a;       /* brick coral-red — overdue / delete */
+  --sn-freeze:    #88bcc8;       /* icy cyan — streak-freeze snowflake */
+  --line:         rgba(255, 255, 255, 0.08);
+  --line-strong:  rgba(255, 255, 255, 0.15);
+  --card-bg:      #1f2636;
+  --sidebar-bg:   #11151f;
+  --radius:       8px;
+  --radius-lg:    12px;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'JetBrains Mono', monospace;
+  --shadow-sm:    0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md:    0 4px 18px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.3);
+  --shadow-lg:    0 12px 36px rgba(0, 0, 0, 0.6);
+  /* Status — todo coral (warm "needs attention"), doing calm blue-grey,
+     done signature teal. The warm todo vs cool doing/done gives the feed a
+     gentle warm↔cool spark. Kept muted so a feed of todos reads as attention,
+     not alarm. These vars also drive status dots elsewhere (dashboard etc.). */
+  --chip-todo-bg:   rgba(212, 152, 139, 0.12);
+  --chip-todo-text: #d4988b;
+  --chip-doing-bg:  rgba(130, 148, 186, 0.14);
+  --chip-doing-text:#9aa6c4;
+  --chip-done-bg:   rgba(108, 155, 163, 0.16);
+  --chip-done-text: #84b1b8;
+  --sn-inbox:             #99a3ba;
+  /* Profile charts — a validated pair (dataviz, surface #1f2636, protan ΔE 13.3):
+     denser steps of the coral/teal duo, which as-is read too grey for marks. */
+  --sn-chart-created:     #d1755e;
+  --sn-chart-closed:      #1f9bba;
+  --note-accent-todo:     #cf8e7f;
+  --note-accent-doing:    #8995b0;
+  --note-accent-done:     #6c9ba3;
+  --note-accent-archived: #3a434d;
+  --note-accent-none:     transparent;
+}
+
+/* Onyx: no left status stripe on cards — the chip is the single status signal
+   (cleaner, airier, matches the reference). */
+[data-theme="onyx"] .note-card-inner::before { content: none !important; }
+
+[data-theme="onyx"] .note-card-inner {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+[data-theme="onyx"] .note-card-inner:hover {
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 6px 22px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="onyx"] .app-header {
+  border-bottom: 1px solid var(--line) !important;
+}
+[data-theme="onyx"] .feeds-sidebar {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--line) !important;
+}
+
+/* ── Onyx: sumi-e dragon in the feed↔right-sidebar gap ──────────────
+   The page colour moves to a fixed backmost layer so .app-root can host
+   the dragon ::after above it (same pattern as Helm Lab). On this dark
+   theme the cream-paper PNG is inverted (ink → light) and screened so the
+   paper drops out and only a soft ivory dragon remains. */
+[data-theme="onyx"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-page);
+}
+[data-theme="onyx"] .app-root { background: transparent !important; }
+[data-theme="onyx"] body      { background: var(--bg-page); }
+
+[data-theme="onyx"] .app-root::after {
+  content: '';
+  position: fixed;
+  top: 50%;
+  right: var(--sn-dragon-right, 236px);
+  transform: translateY(-50%);
+  width: var(--sn-dragon-w, clamp(0px, calc(50vw - 640px), 300px));
+  height: 88vh;
+  max-height: 980px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+  /* Invert (dark ink → light) then screen so the cream paper drops out on
+     the dark ground and the dragon reads as soft ivory ink. */
+  filter: invert(1) brightness(1.08) contrast(1.05);
+  mix-blend-mode: screen;
+  background-image: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  /* Dissolve head & tail into mist — dragon emerges from cloud, never hard-cut */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%);
+  animation: sn-dragon-breathe 16s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="onyx"] .app-root::after { animation: none; opacity: 0.38; }
+}
+/* Hide where the gap is too narrow to hold it without crowding the feed. */
+@media (max-width: 1300px) {
+  [data-theme="onyx"] .app-root::after { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Holo — light holographic glass, pink/lavender/peach blobs   ── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="holo"] {
+  --bg:           rgba(255, 255, 255, 0.40);
+  --bg-page:      linear-gradient(160deg, #eef0f8 0%, #f0e8f2 50%, #e8ecf8 100%);
+  --bg-hover:     rgba(255, 255, 255, 0.35);
+  --bg-active:    rgba(200, 156, 216, 0.18);
+  --bg-aside:     rgba(255, 255, 255, 0.32);
+  --text:         #2a2d45;
+  --text-sub:     rgba(60, 55, 90, 0.65);
+  --text-faint:   rgba(60, 55, 90, 0.35);
+  --accent:       #c89cd8;
+  --accent-warm:  #e8a8c0;
+  --accent-bg:    rgba(200, 156, 216, 0.20);
+  --line:         rgba(255, 255, 255, 0.62);
+  --line-strong:  rgba(200, 156, 216, 0.40);
+  --card-bg:      rgba(255, 255, 255, 0.45);
+  --sidebar-bg:   rgba(255, 255, 255, 0.32);
+  --radius:       16px;
+  --radius-lg:    22px;
+  --shadow-sm:    0 2px 8px rgba(130, 100, 180, 0.10);
+  --shadow-md:    0 8px 28px rgba(130, 100, 180, 0.18), 0 1px 4px rgba(130, 100, 180, 0.10);
+  --shadow-lg:    0 16px 52px rgba(130, 100, 180, 0.24);
+  /* Status chips */
+  --chip-todo-bg:    rgba(200, 156, 216, 0.22);
+  --chip-todo-text:  #7c5a94;
+  --chip-doing-bg:   rgba(232, 168, 192, 0.22);
+  --chip-doing-text: #94527a;
+  --chip-done-bg:    rgba(168, 216, 138, 0.22);
+  --chip-done-text:  #4a6e3c;
+  /* Note accent stripes by status */
+  --note-accent-todo:     #c89cd8;
+  --note-accent-doing:    #e8a8c0;
+  --note-accent-done:     #a8d88a;
+  --note-accent-archived: rgba(60, 55, 90, 0.25);
+  --note-accent-none:     rgba(60, 55, 90, 0.18);
+}
+
+/* Gradient background — fixed so it doesn't scroll */
+[data-theme="holo"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 900px 500px at 5% 15%,  rgba(245, 200, 216, 0.70) 0%, transparent 55%),
+    radial-gradient(ellipse 700px 600px at 95% 80%,  rgba(200, 210, 245, 0.65) 0%, transparent 52%),
+    radial-gradient(ellipse 600px 500px at 55% 45%,  rgba(232, 216, 248, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 400px at 80% 10%,  rgba(200, 228, 250, 0.50) 0%, transparent 50%),
+    linear-gradient(160deg, #eef0f8 0%, #f0e8f2 50%, #e8ecf8 100%);
+  background-attachment: fixed;
+}
+
+[data-theme="holo"] body {
+  background: transparent;
+}
+
+[data-theme="holo"] .app-root {
+  background: transparent !important;
+}
+
+/* Sidebar — main glass panel */
+[data-theme="holo"] .feeds-sidebar {
+  background: rgba(255, 255, 255, 0.38) !important;
+  backdrop-filter: blur(28px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.5), 2px 0 16px rgba(130, 100, 180, 0.08) !important;
+}
+
+/* App header */
+[data-theme="holo"] .app-header {
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  background: rgba(255, 255, 255, 0.42) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(200, 156, 216, 0.18),
+    0 2px 12px rgba(130, 100, 180, 0.08) !important;
+}
+
+/* Note cards — volumetric glass, bright top-light */
+[data-theme="holo"] .note-card-inner {
+  background: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(20px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 1px 0 0 rgba(255, 255, 255, 0.45),
+    0 8px 28px rgba(130, 100, 180, 0.14),
+    0 2px 6px rgba(130, 100, 180, 0.08) !important;
+}
+
+[data-theme="holo"] .note-card-inner:hover {
+  background: rgba(255, 255, 255, 0.60) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    0 16px 44px rgba(200, 156, 216, 0.22),
+    0 4px 10px rgba(130, 100, 180, 0.12) !important;
+}
+
+/* Settings modal */
+[data-theme="holo"] .settings-card {
+  background: rgba(255, 255, 255, 0.52) !important;
+  backdrop-filter: blur(36px) saturate(1.7) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 rgba(255, 255, 255, 0.6),
+    0 24px 64px rgba(130, 100, 180, 0.22),
+    0 4px 14px rgba(130, 100, 180, 0.12) !important;
+}
+
+/* Iridescent border reflection on glass panels */
+[data-theme="holo"] .note-card-inner::before,
+[data-theme="holo"] .feeds-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(232, 168, 192, 0.18) 0%,
+    rgba(200, 156, 216, 0.12) 30%,
+    rgba(168, 184, 232, 0.14) 60%,
+    rgba(168, 216, 200, 0.10) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Helm — luxury dark: near-black, green accent, zero radius    ── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Helm — Cyber-Zen Samurai: steel mist + vermilion seal ─────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* Steel-mist gradient + rice-paper grain — full-bleed fixed background */
+
+@keyframes sn-helm-breathe {
+  0%   { background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%; }
+  100% { background-position: 2% -1%, -2% 1%, -1% 1%, 0% 2%; }
+}
+
+/* Washi paper grain — two-layer feTurbulence: coarse fibre + fine warm noise */
+
+/* Sumi-e Chinese dragon — sits in the gap between feed and right sidebar.
+   Static image (public/dragon.png) blended onto the steel-mist background
+   via mix-blend-mode: multiply so the cream paper of the painting drops out
+   and only the ink remains. */
+
+@keyframes sn-dragon-breathe {
+  0% {
+    opacity: 0.50;
+    translate: 0 0;
+    rotate: -1.2deg;
+    scale: 1;
+  }
+  25% {
+    opacity: 0.58;
+    translate: -7px -11px;
+    rotate: 0.5deg;
+    scale: 1.014;
+  }
+  50% {
+    opacity: 0.62;
+    translate: 0 -18px;
+    rotate: 1.2deg;
+    scale: 1.02;
+  }
+  75% {
+    opacity: 0.56;
+    translate: 7px -9px;
+    rotate: 0.4deg;
+    scale: 1.012;
+  }
+  100% {
+    opacity: 0.50;
+    translate: 0 0;
+    rotate: -1.2deg;
+    scale: 1;
+  }
+}
+
+/* Respect reduced-motion: hold the dragon still at a calm mid opacity. */
+
+/* Backstop hide on narrow viewports (JS also zeroes --sn-dragon-w < 1300px) */
+
+/* Feeds sidebar — transparent, ink hairline border */
+/* Feed icons — square zen style, vermilion active ring */
+/* Add / Import buttons in feeds sidebar — ink square */
+
+/* Header — transparent, floats over gradient, single ink hairline below */
+
+/* Note cards — no panel, no frame. A single hand-painted ink stroke below. */
+
+/* Status left-stripe removed entirely — the status chip already carries the signal. */
+
+/* ── Right sidebar — transparent, ink hairline, matches dashboard ─────── */
+/* Section labels ("НАВЫКИ", "ТЕГИ") — lowercase, faded (chosen font) */
+/* "Сбросить дату" button — ink outline */
+/* Tag pills — ink outlined, no rounded fills */
+
+/* ── Search bar: inkstone — one bottom ink line, nothing else ────────── */
+
+/* ── Feed-items in left sidebar: ink hover, no color ─────────────────── */
+/* Status counter dots in sidebar — recolor to zen palette */
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Mini-calendar — koyomi (暦) style ─────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* Header: month name in lowercase, kanji marginalia, year */
+
+/* Nav arrows: thin ink brush strokes — use enso-brush filter for organic edge */
+
+/* Day-of-week: latin lowercase + kanji watermark below */
+/* Sunday: traditional JP touch — faint vermilion */
+
+/* Day cells: no bg, no rounded fills — just numbers */
+/* Has notes → full ink */
+/* Hover for navigable days */
+/* Weekends carry no special color — only days with notes and today stand out.
+   Every other day falls back to the uniform base .sn-cal-cell ink. */
+
+/* Today = vermilion seal — clean circle, number reversed white */
+
+/* Selected = outlined ink square, no fill */
+/* Selected + today: keep hanko fill, override the outline */
+
+/* Note-dot → sumi-e ink drop with soft bleed */
+
+/* ── Skill rows: framed like tag pills, same ink outline ─────────────── */
+/* Active (selected) skill — vermilion frame, matching tag-pill.active */
+
+/* ── View-mode toggle (Лента / Канбан): ink button group ─────────────── */
+
+/* ── Quests filter button — same language as view-mode ────────────────── */
+
+/* ── Feed toolbar — transparent, floats over gradient ─────────────────── */
+/* Inner button-group wrappers (свернуть всё container, viewmode group) */
+
+/* ── "Свернуть всё" and similar feed-toolbar utility buttons ──────────── */
+
+/* ── Goal banner (цитата) — big vermilion italic in Helm ──────────────── */
+
+/* ── Pomodoro ring as ensō (円相) — ink brush circle ──────────────────── */
+/* Hide the faint background track entirely — pure ensō has no scaffolding */
+/* Diffuse ink-bleed halo — wider, blurred, low opacity (only shows under helm) */
+/* Outside helm, halo is invisible (other themes use the original look) */
+.sn-pomodoro-ring .sn-enso-halo { display: none; }
+
+/* Main brush stroke — thin ink tail, organic edge via low-freq displacement */
+
+/* Calligraphic taper stack — multiple overlapping arcs with decreasing length & inline-set widths,
+   together they read as a continuous thick→thin brush gradient. Hidden outside helm. */
+.sn-pomodoro-ring .sn-enso-thick { display: none; }
+
+/* ── Profile row (Wood LVL 1) — washi tile ────────────────────────────── */
+/* Avatar circle inside profile row — desaturate the accent disc */
+/* LVL label — vermilion, slight tracking */
+
+/* ── Streak card (🔥4 ❄0 ⚡+4%) — flat washi panel, ink-only ──────────── */
+/* Digit spans stay ink for readability; the icon spans (those wrapping an
+   <svg>) keep their own colours so flame/freeze/XP read in colour like the
+   quests screen — flame borrows --sn-orange (vermilion in Helm). */
+
+/* Settings modal — glass panel with vermilion hairline frame */
+
+/* Monospace data — timestamps, counters, log-like elements */
+
+/* ── Chips: ink notations on washi margin ──────────────────────────── */
+/* Base: no fill, hairline border, ink-grey text — like pencil marginalia */
+
+/* Status chip (PropChip via SnSelect) — Edo-pigment palette */
+/* todo → 朱 shu, but faded / sun-bleached — softer than a fresh hanko */
+/* doing → 藍 ai / indigo */
+/* done → 苔 koke / moss */
+/* note → kept neutral, ink-faded */
+/* archived → 鼠 nezumi / mouse-grey, ghosted */
+
+/* Active states for other chips: subtle ink emphasis, never colored fill */
+
+/* Skill chip when bound — moss-tinted hairline */
+
+/* Backlinks chip — indigo when open */
+
+/* Date input editing — paper-flat */
+
+/* ── Publish button: ink vermilion outline — NOT a solid seal ─────── */
+
+/* ── Cancel button: hairline ink outline ──────────────────────────── */
+
+/* ── SnSelect dropdown portal: squared washi paper ────────────────── */
+
+/* ── Composer (input area): washi paper — faint wash, ink bottom line ── */
+/* Composer footer divider */
+/* Editor format toolbar — squared, ink hover */
+/* Collapsed child count badge */
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Overview / Quests screen — koyomi scroll ──────────────────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* Full-screen backdrop — same gradient as app */
+/* Back button */
+/* Header "Квесты" label */
+
+/* Hero avatar — ink square, not circle */
+/* LVL number — vermilion */
+/* XP progress bars — ink stroke, no radius */
+
+/* Section labels — lowercase, faded (chosen font) */
+
+/* Streak grid — ink grid lines, transparent cells */
+/* Streak numbers */
+/* XP multiplier — moss green → ink, unless active */
+
+/* Feed filter chips — ink outlined */
+
+/* Skill cards — transparent, no radius, ink border */
+/* Skill name */
+/* XP count — vermilion */
+
+/* Quest bucket label (ПРОСРОЧЕНО / БЕЗ ДАТЫ) */
+
+/* Quest items — no radius, transparent bg, ink border */
+/* Quest status dots — Edo palette. Red dot solid (translucent vermilion → salmon). */
+/* Skill/feed badges inside quest items */
+
+/* ── Dashboard panel — washi paper, ink marginalia ─────────────── */
+
+/* Readability: over the washi gradient the default faint ink (#6b7f93) drops
+   to ~3.4:1. Darken --text-faint *only inside the left panels* via the cascade
+   so secondary labels (pomodoro subtitle, "все →", feed actions) clear AA,
+   without flattening the faint tier elsewhere in the theme. */
+
+/* Dividers — ink hairlines, same weight as card strokes */
+
+/* Stat rows — no rounded bg, ink text, zen palette dots */
+/* Status accent dots — Edo pigment palette.
+   Red dots are SOLID: at <1 alpha the vermilion blends with the light washi
+   into a salmon-orange, which reads as "orange". The cool dots (doing/done)
+   stay translucent — they don't warm-shift the same way. */
+/* Stat count numbers */
+
+/* Progress bar — thin ink stroke, vermilion fill when complete */
+
+/* Pomodoro section label — lowercase, faded ink (chosen font) */
+
+/* Ring glow — suppress orange glow, zen has no halos */
+
+/* Pomodoro timer digit — ink black in idle, keep phase colors when active */
+
+/* Quest log divider */
+
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  /* Root font-size drives every rem-based UI value, so the Settings font-size
+     slider scales the whole interface — not only note text. --ui-scale defaults
+     to 1 (slider at 15px) → 16px root, identical to the prior fixed default. */
+  font-size: calc(16px * var(--ui-scale, 1));
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* dvh fallback: 100vh doesn't account for Safari's collapsing address bar.
+   svh is the absolute fallback for iOS < 15.4; dvh takes precedence where supported. */
+.app-root {
+  height: 100svh;
+  height: 100dvh;
+}
+
+/* Auth screens (setup / unlock / recover). html/body have overflow:hidden, so
+   these must be their own scroll container — otherwise a card taller than the
+   viewport (e.g. the 12-word seed + confirm button) gets clipped with no way to
+   reach the bottom. svh→dvh keeps it sized to the *visible* area even while the
+   mobile URL bar is showing. The `margin:auto` child centers the card when it
+   fits and, when it's taller than the screen, lets the whole card scroll without
+   clipping the top; `flex-shrink:0` stops the card from being squished instead. */
+.auth-screen {
+  height: 100%;
+  height: 100svh;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+.auth-screen > * {
+  margin: auto;
+  flex-shrink: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-page);
+  color: var(--text);
+  /* 0.9375rem × 16px = 15px at the default scale (identical to the old fixed
+     value), but now rem-relative so body-inherited text tracks the slider too. */
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ── Custom user background image (device-local; utils/bgImage.ts) ─────── */
+.sn-user-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--user-bg, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html[data-user-bg="1"] .sn-user-bg { display: block; }
+/* Let the image show through every theme — clear each theme's own page paint
+   (solid bg on body/app-root, and the helm gradient + grain pseudos). */
+html[data-user-bg="1"] body,
+html[data-user-bg="1"] .app-root { background: transparent !important; }
+html[data-user-bg="1"][data-theme="helm-lab"]::before,
+html[data-user-bg="1"][data-theme="helm-lab"]::after { display: none !important; }
+
+/* ── Feed loading skeleton ───────────────────────────────────────────── */
+.sn-skel-bar {
+  background: var(--text);
+  border-radius: 3px;
+  opacity: 0.09;
+  animation: sn-skel-pulse 1.4s ease-in-out infinite;
+}
+.sn-skel-card:nth-child(2) .sn-skel-bar { animation-delay: 0.08s; }
+.sn-skel-card:nth-child(3) .sn-skel-bar { animation-delay: 0.16s; }
+.sn-skel-card:nth-child(4) .sn-skel-bar { animation-delay: 0.24s; }
+.sn-skel-card:nth-child(5) .sn-skel-bar { animation-delay: 0.32s; }
+@keyframes sn-skel-pulse {
+  0%, 100% { opacity: 0.07; }
+  50%      { opacity: 0.16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-skel-bar { animation: none; opacity: 0.1; }
+}
+
+/* Form controls don't inherit font-family by default (UA default) — make every
+   button / input / select / textarea follow the chosen app font everywhere.
+   Elements with an explicit fontFamily (e.g. mono data) still win over this. */
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: inherit;
+}
+
+
+/* ── Feeds sidebar ────────────────────────────────────────────────── */
+.feeds-sidebar {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--line) !important;
+}
+
+/* Tooltip */
+.feed-item { position: relative; }
+.feed-item:hover .feed-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+/* Edit button hidden by default on desktop sidebar; shown on hover */
+.feed-edit-btn { opacity: 0; transition: opacity 0.1s; }
+.feed-item:hover .feed-edit-btn { opacity: 1; }
+.feed-edit-btn:hover { background: var(--bg-hover) !important; color: var(--text) !important; }
+.feed-tooltip {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+  letter-spacing: 0;
+}
+
+/* Active-feed pill on the rail's left edge (grows on hover, full when active) */
+.feed-rail-pill {
+  position: absolute;
+  left: -8px; top: 50%;
+  width: 4px; height: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height 0.15s ease;
+  pointer-events: none;
+}
+.feed-item:hover .feed-rail-pill { height: 10px; }
+.feed-item[data-active="1"] .feed-rail-pill { height: 22px; }
+
+/* Rail actions (new feed, archive) — quiet, so they don't pose as empty feeds */
+.feed-rail-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+.feed-rail-btn:hover { background: var(--bg-hover); color: var(--text); }
+.feed-rail-btn[data-on="1"] { background: var(--bg-hover); color: var(--text); }
+
+/* Due-today badge: on the rail it sits on the icon's corner, in the sheet inline */
+.feed-due-badge {
+  min-width: 18px; height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.feed-due-badge[data-overdue="1"] { background: var(--sn-danger, #e05555); color: #fff; }
+.feed-item .feed-due-badge {
+  position: absolute;
+  top: -5px; right: -6px;
+  box-shadow: 0 0 0 2px var(--sidebar-bg);
+}
+
+/* ── Mobile feeds bottom sheet ────────────────────────────────────── */
+.mobile-feeds-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+.mobile-feeds-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  animation: feeds-backdrop-in 0.2s ease;
+}
+.mobile-feeds-sheet {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  max-height: 80vh;
+  display: flex; flex-direction: column;
+  background: var(--sidebar-bg);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--shadow-lg);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: feeds-sheet-in 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes feeds-sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes feeds-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-feeds-sheet, .mobile-feeds-backdrop { animation: none; }
+}
+.feeds-sheet-header {
+  flex-shrink: 0;
+  padding: 8px 20px 10px;
+  touch-action: none;
+}
+.feeds-sheet-grip {
+  width: 36px; height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.feeds-sheet-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.feeds-sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.feeds-sheet-list {
+  display: flex; flex-direction: column;
+  padding: 0 10px 12px;
+  gap: 2px;
+}
+.feeds-sheet-section {
+  padding: 4px 10px 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.feeds-sheet-row {
+  display: flex; align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.feeds-sheet-row:active { background: var(--bg-hover); }
+.feeds-sheet-row[data-active="1"] { background: var(--accent-bg); }
+.feeds-sheet-name {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.feeds-sheet-check { color: var(--accent); flex-shrink: 0; }
+.feeds-sheet-more {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: none; background: none;
+  border-radius: 10px;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.feeds-sheet-more:active { background: var(--bg-hover); color: var(--text); }
+.feeds-sheet-empty {
+  padding: 16px 10px;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+.feeds-sheet-add {
+  display: flex; align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 10px;
+  border: none; background: none;
+  border-radius: var(--radius-lg);
+  color: var(--text-sub);
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+.feeds-sheet-add:active { background: var(--bg-hover); }
+.feeds-sheet-add-icon {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  color: var(--text-faint);
+}
+.feeds-sheet-archive {
+  display: flex; align-items: center; gap: 8px;
+  align-self: flex-start;
+  margin: 10px 0 0;
+  padding: 10px;
+  border: none; background: none;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ── Note content typography ──────────────────────────────────────── */
+.note-content {
+  color: var(--text);
+  font-size: var(--font-size-base, 15px);
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  user-select: text;
+  overflow: hidden; /* BFC: contains list margins so bullet doesn't bleed into chips */
+}
+
+/* Block rhythm for the read view. This used to be set inline from
+   TiptapViewer, which silently outranked the stylesheet — the `p + p` rule
+   that lived here had no effect at all, and the read view could not be tuned
+   per breakpoint. Spacing is kept in step with .tiptap-editor (editorTheme.css)
+   so a note does not visibly re-flow the moment you tap it to edit; the type
+   scale stays each mode's own.
+
+   The paragraph gap has to beat the leading to be legible: at line-height 1.85
+   consecutive wrapped lines are already ~0.85em apart, so a 0.5em gap made
+   paragraph boundaries vanish. Worst on a phone, where every paragraph wraps
+   several times and the page is a wall of evenly-spaced lines. */
+.note-content p { margin: 0 0 0.9em; }
+.note-content > .tiptap-content > *:last-child { margin-bottom: 0; }
+
+.note-content h1,
+.note-content h2,
+.note-content h3 { font-weight: 700; line-height: 1.25; margin: 1em 0 0.4em; }
+.note-content h1 { font-size: 1.6em; }
+.note-content h2 { font-size: 1.4em; }
+.note-content h3 { font-size: 1.2em; }
+.note-content :is(h1, h2, h3):first-child { margin-top: 0; }
+
+.note-content ul { padding-left: 20px; list-style-type: disc;    margin: 0.6em 0; }
+.note-content ol { padding-left: 20px; list-style-type: decimal; margin: 0.6em 0; }
+/* Items are separated by their own margin; their inner paragraph must not add
+   a second gap on top of it, or a list breathes more than the prose around it. */
+.note-content li { margin-bottom: 6px; }
+.note-content li p { margin: 0; }
+
+.note-content .tiptap-tasklist { margin: 0.6em 0; padding-left: 0; list-style: none; }
+.note-content .tiptap-taskitem { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+
+.note-content blockquote {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 12px;
+  margin: 0.6em 0;
+  color: var(--text-sub);
+}
+
+/* Links & hashtags in read view: crisp tap, no 300ms delay. Card-level swipe /
+   long-press already bail when a touch starts here (NoteCard touchOnLink). */
+.note-content a,
+.note-content .hashtag-decorator,
+.note-content .task-checkbox {
+  touch-action: manipulation;
+}
+
+/* ── Depth marker — default: vertical hairline ───────────────────── */
+.note-depth-marker {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+/* Helm: replace vertical line with a calligraphic ↳ arrow */
+
+/* ── Note card hover elevation ────────────────────────────────────── */
+.note-card-inner {
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  touch-action: pan-y;
+}
+.note-card-inner:hover {
+  box-shadow: 0 4px 16px rgba(15, 15, 15, 0.09), 0 1px 4px rgba(15, 15, 15, 0.05);
+  transform: translateY(-1px);
+}
+/* Remove 300ms tap delay on chips, buttons and the mobile FAB. */
+/* Mobile-only FAB — hidden on desktop, the @media block below opts it in. */
+.mobile-fab { display: none; }
+
+.prop-chip, .date-chip, .sn-chip, .mobile-fab, .mobile-tab-btn, .scroll-to-top-btn {
+  touch-action: manipulation;
+}
+
+
+/* ── Search bar ───────────────────────────────────────────────────── */
+.search-bar {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.search-bar::placeholder { color: var(--text-faint); }
+.search-bar:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+/* ── Tag pills ────────────────────────────────────────────────────── */
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--bg-hover);
+  color: var(--text-sub);
+  border: none;
+  transition: all 0.1s;
+  white-space: nowrap;
+}
+.tag-pill:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+.tag-pill.active {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ── Tiptap editor ────────────────────────────────────────────────── */
+.tiptap-editor { color: var(--text) !important; }
+.tiptap-editor {
+  font-size: var(--font-size-base, 15px) !important;
+}
+.tiptap-editor .ProseMirror {
+  outline: none;
+  font-family: var(--font-body);
+  color: var(--text);
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+
+/* Link affordance in edit mode — must match the viewer's external-link
+   styling so users see the same shape in both modes. note:// internal
+   links would also get this; the trailing ↗ pseudo-element is suppressed
+   for them via [href^="note:"]. */
+.tiptap-editor a.editor-link,
+.ProseMirror a.editor-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.tiptap-editor a.editor-link:not([href^="note:"])::after,
+.ProseMirror a.editor-link:not([href^="note:"])::after {
+  content: '↗';
+  font-size: 0.78em;
+  margin-left: 2px;
+  opacity: 0.55;
+  display: inline-block;
+  transform: translateY(-1px);
+  vertical-align: baseline;
+}
+
+/* ── Tablet (641–900px): compact two-column ──────────────────────── */
+@media (max-width: 900px) and (min-width: 641px) {
+  .dashboard-panel { display: none !important; }
+  .right-sidebar { width: 180px !important; }
+  .main-content { padding: 0.5rem 1rem !important; }
+  .scroll-to-top-btn { right: calc(180px + 16px); }
+}
+
+/* ── Mobile (≤ 640px) ─────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* ── Hide sidebar panels; shown per-tab via data attribute ── */
+  .feeds-sidebar,
+  .dashboard-panel,
+  .right-sidebar { display: none !important; }
+
+  /* ── Main content (feed tab — default) ── */
+  .main-content {
+    padding: 0.5rem 0.75rem !important;
+    /* tab-bar 56px + FAB clearance (~84px) so the last card never sits under the FAB */
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+    overscroll-behavior: contain;
+  }
+  /* Lock scroll-parent height so the virtualizer can measure without
+     thrashing when iOS Safari's address bar collapses. */
+  [data-mobile-tab="feed"] .main-content {
+    /* Height spans from screen top to tab bar — padding-top pushes content below notch */
+    height: calc(100dvh - 56px - env(safe-area-inset-bottom, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem) !important;
+    box-sizing: border-box;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── App header compact ── */
+  .app-header {
+    gap: 6px !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  .app-header h1 { font-size: 0.95rem !important; }
+  .header-npub { display: none !important; }
+  .header-theme-label { display: none !important; }
+
+  /* ── Touch targets ── */
+  .app-header button {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+  }
+  .feed-toolbar {
+    top: env(safe-area-inset-top, 0px) !important; /* sticky sticks below notch, not behind it */
+    overflow-x: hidden;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    will-change: transform;
+  }
+  /* Auto-hide on scroll-down (toggled from Feed.tsx). Slide fully clear of the
+     notch so nothing peeks; revealed again on scroll-up / near top. */
+  .feed-toolbar--hidden {
+    transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - 6px)) !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .feed-toolbar button {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* ── Skill chip rows (right-sidebar / Фильтры tab) ── */
+  .skill-chip-row {
+    min-height: 44px !important;
+    padding: 8px !important;
+    touch-action: manipulation;
+  }
+
+  /* ── Tag pills ── */
+  .tag-pill {
+    padding: 5px 10px !important;
+    font-size: 0.82rem !important;
+    min-height: 34px !important;
+  }
+
+  /* ── Search ── */
+  .search-bar {
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+    font-size: 1rem !important;
+  }
+
+  /* ── Mobile: hide desktop editor, show search btn ── */
+  .mobile-editor-hide { display: none !important; }
+  .mobile-search-btn { display: flex !important; }
+  .sidebar-search-wrapper { display: none !important; }
+
+  /* Feed view-options hamburger: only on the feed tab (header is shared). */
+  [data-mobile-tab="feed"] .mobile-feedopts-btn { display: flex !important; }
+
+  /* ── Mobile search bar (below header) ── */
+  .mobile-search-bar {
+    width: 100%;
+    padding: 0 0 10px;
+    flex-shrink: 0;
+  }
+  .mobile-search-bar .search-bar {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* ── FAB (floating action button) ── */
+  .mobile-fab {
+    display: none;
+    position: fixed;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    transition: opacity 0.15s;
+  }
+  [data-mobile-tab="feed"] .mobile-fab { display: flex; }
+
+  /* ── Note cards ── */
+  .note-card-inner {
+    padding: 11px 14px !important;
+  }
+
+  /* ── DASHBOARD TAB ── */
+  [data-mobile-tab="dashboard"] .main-content { display: none !important; }
+  [data-mobile-tab="dashboard"] .dashboard-panel {
+    display: flex !important;
+    position: fixed !important;
+    top: env(safe-area-inset-top, 0px); left: 0; right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: column !important;
+    border-right: none !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+
+    z-index: 10;
+    padding: 20px 20px 16px !important;
+    gap: 16px !important;
+  }
+
+  .mobile-feeds-btn { display: flex !important; }
+  /* On mobile, hide desktop breadcrumb when in thread (← Назад button takes over) */
+  .app-header-crumb-btn { display: none !important; }
+  .app-header-crumb-sep { display: none !important; }
+  /* On mobile, Квесты back btn is redundant — exit via tabs */
+  .overview-back-btn { display: none !important; }
+
+  /* ── CALENDAR TAB ── */
+  [data-mobile-tab="calendar"] .main-content { display: none !important; }
+  [data-mobile-tab="calendar"] .right-sidebar {
+    display: flex !important;
+    position: fixed !important;
+    top: env(safe-area-inset-top, 0px); left: 0; right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    width: 100% !important;
+    padding: 20px 20px 16px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+
+    border: none !important;
+    z-index: 10;
+  }
+  [data-mobile-tab="calendar"] .right-sidebar > div:first-child {
+    margin-bottom: 12px !important;
+  }
+
+  /* ── Show tab bar on mobile ── */
+  .mobile-tab-bar { display: flex !important; }
+
+  /* Profile/overview screen leaves room for the bottom tab bar on mobile. */
+  .overview-screen {
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ── Editor toolbar: wrap instead of scroll ── */
+  .editor-toolbar-sep { display: none; }
+  .editor-toolbar-inner { gap: 2px !important; row-gap: 4px !important; }
+  .editor-toolbar-inner button { min-height: 36px !important; min-width: 36px !important; padding: 6px !important; }
+
+  /* ── iOS zoom-on-focus: force min 16px on text inputs/textareas ──
+     Safari zooms when a focused field has computed font-size < 16px.
+     Apply only to text-entry controls; selects open a native picker and
+     don't zoom, so we leave their styling alone. */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input:not([type]),
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* ── Tag pills: allow wrapping & truncation on narrow screens ── */
+  .tag-pill {
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Drag handle on mobile: confined to the right padding gutter (card
+        padding-right is 40px) so it never overlaps content taps. The old
+        40px target spilled over the content and hijacked top-right taps;
+        hiding it killed mobile DnD entirely. ── */
+  .drag-handle {
+    display: flex !important;
+    top: 2px !important;
+    right: 0 !important;
+    width: 36px !important;
+    height: 36px !important;
+    opacity: 0.4 !important;
+  }
+
+  /* ── FAB & scroll-to-top: respect right notch / inset ── */
+  .mobile-fab {
+    right: calc(20px + env(safe-area-inset-right, 0px)) !important;
+  }
+  .scroll-to-top-btn {
+    right: calc(20px + env(safe-area-inset-right, 0px)) !important;
+  }
+
+  /* ── Generic modal sizing: any fixed-width modal becomes responsive.
+        Hooks into the standard pattern: a fixed inset:0 overlay containing
+        a single child panel with inline width. Forces the panel to fill
+        the safe-area-padded overlay. */
+  [data-modal-panel] {
+    width: 100% !important;
+    max-width: 440px !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ── Ultra-narrow phones (iPhone SE / older Android) ──────────────── */
+@media (max-width: 360px) {
+  .note-card-inner {
+    padding: 11px 10px !important;
+  }
+  .main-content {
+    padding: 0.5rem 0.5rem !important;
+  }
+}
+
+/* ── Scroll to top button ─────────────────────────────────────────── */
+.scroll-to-top-btn {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  right: calc(220px + 20px); /* right sidebar (220px) + gap */
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  transition: opacity 0.15s, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0.85;
+}
+.scroll-to-top-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  /* FAB hides when scroll-to-top is visible (see App.tsx), so they can share
+     the same slot above the tab-bar instead of stacking. */
+  .scroll-to-top-btn {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+  }
+}
+
+/* ── Mobile tab bar (hidden on desktop) ──────────────────────────── */
+.mobile-tab-bar {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+
+.mobile-tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-faint);
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 0;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 56px;
+}
+
+.mobile-tab-btn.active {
+  color: var(--text);
+}
+
+.mobile-tab-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+  flex-shrink: 0;
+}
+
+/* ── Helm mobile: washi chrome for the sticky toolbar + bottom tab bar ── */
+@media (max-width: 640px) {
+  /* Sticky feed toolbar — Helm keeps it transparent on desktop (floats over
+     the gradient), but on mobile the feed scrolls *under* the sticky bar and
+     the controls become unreadable. Restore a frosted washi backdrop. */
+
+  /* Bottom tab bar — frosted washi panel with an ink hairline, instead of the
+     flat opaque slab. Labels follow the chosen font + a vermilion hanko stroke on the active
+     tab tie it into the sumi-e language. */
+  /* Hanko seal — short vermilion stroke marking the active tab */
+}
+
+
+/* ── Drag handle — top-right of every card, always visible. ──────── */
+.drag-handle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  cursor: grab;
+  touch-action: none;
+  z-index: 5;
+  opacity: 0.5;
+  transition: opacity 0.15s, color 0.15s;
+}
+.drag-handle:hover  { opacity: 1; }
+.drag-handle:active { cursor: grabbing; }
+
+/* ── Reply chip — inline in footer, left of timestamp ───────────── */
+.note-reply-chip-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+.note-card-inner:hover .note-reply-chip-inline { opacity: 0.85; }
+.note-reply-chip-inline:hover { opacity: 1 !important; color: var(--accent); background: var(--bg-hover); }
+
+/* ── Swipe-to-reply hint ──────────────────────────────────────────── */
+/* A left swipe slides the card to the LEFT, so the strip it uncovers is on the
+   RIGHT edge of the wrapper — the hint has to live there to be visible at all.
+   It sits *inside* the wrapper (the card covers it until the swipe moves off
+   it) and inside the ~72px the gesture travels, hence the tight inset. */
+.swipe-reply-hint {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6095ed;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.swipe-reply-hint.visible { opacity: 1; }
+
+/* ── Swipe card transition ────────────────────────────────────────── */
+.note-card-swipeable {
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* `will-change` is NOT set here on purpose: it would promote every visible
+   card in the virtualized feed to its own compositor layer for the whole
+   session. NoteCard sets it on touchstart and clears it at rest, so only the
+   card actually being swiped gets a layer. */
+
+/* ── Hide browser extension injections ───────────────────────────── */
+/* Anything portalled to <body> by the app MUST carry a class starting with
+   `sn-portal-` — otherwise the rule below hides it as an injection (the date
+   picker shipped as `.sn-date-pop` once and simply never appeared). */
+input::-ms-reveal,
+input::-ms-clear { display: none !important; }
+
+body > iframe,
+#root ~ iframe,
+body > div:not(#root):not([class*="sn-portal-"]),
+#root ~ div:not([class]):not([id]) {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important; height: 0 !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+input[type="password"] ~ div:not([class]),
+input[type="password"] ~ iframe { display: none !important; }
+
+/* ── Custom scrollbar ─────────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 100px;
+  transition: background 0.15s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── Animations ──────────────────────────────────────────────────── */
+@keyframes rec-pulse {
+  0% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.4; transform: scale(0.9); }
+}
+
+.rec-pulse {
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Streak icon animations ─────────────────────────────────────── */
+@keyframes streak-pulse {
+  0%, 100% { transform: scale(1);    opacity: 1;    }
+  40%       { transform: scale(1.18); opacity: 1;    }
+  60%       { transform: scale(0.96); opacity: 0.85; }
+}
+
+@keyframes freeze-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes xp-flash {
+  0%, 100% { opacity: 1;    transform: scale(1);    }
+  50%       { opacity: 0.6; transform: scale(0.92); }
+}
+
+@keyframes update-prompt-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *[style*="streak-pulse"],
+  *[style*="freeze-spin"],
+  *[style*="xp-flash"] {
+    animation: none !important;
+  }
+}
+
+/* ── Mobile: disable heavy backdrop-filter for glass themes ─────── */
+/* Safari GPU composites each blur across the full area behind the   */
+/* element. On iPhone this causes memory pressure and page kills.    */
+
+/* ── AI chat panel (src/ai/AiChatPanel.tsx) ─────────────────────── */
+/* Desktop: a drawer on the right, over the layout (below modals at   */
+/* 5000). Mobile: the `chat` tab, between the top edge and tab bar.   */
+/* Always mounted; [data-open] only toggles visibility.               */
+.ai-chat-panel {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(440px, 100vw);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--line-strong, var(--line));
+  box-shadow: var(--shadow-lg, -8px 0 24px rgba(0,0,0,0.18));
+  font-family: var(--font-body);
+  color: var(--text);
+}
+.ai-chat-panel[data-open="false"] { display: none; }
+
+.ai-chat-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.ai-chat-title { font-weight: 600; font-size: 0.92rem; }
+.ai-chat-sub {
+  font-size: 0.72rem; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ai-chat-messages {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ai-chat-empty {
+  padding: 20px 16px;
+  font-size: 0.85rem; color: var(--text-sub, var(--text-faint));
+  line-height: 1.5;
+}
+.ai-chat-privacy {
+  margin-top: 12px; padding: 10px 12px;
+  font-size: 0.75rem; color: var(--text-faint);
+  border: 1px dashed var(--line); border-radius: var(--radius);
+}
+.ai-chat-ephemeral {
+  font-size: 0.7rem; color: var(--text-faint);
+  text-align: center; padding: 0 8px;
+}
+.ai-chat-turn { display: flex; }
+
+/* Scope chip: whole feed vs the open branch */
+.ai-chat-scope { display: flex; gap: 4px; margin-bottom: 8px; min-width: 0; }
+.ai-chat-scope-btn {
+  background: transparent; border: 1px solid var(--line); color: var(--text-faint);
+  border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 0.72rem;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 60%;
+}
+.ai-chat-scope-btn:first-child { flex-shrink: 0; }
+.ai-chat-scope-btn.active { border-color: var(--accent); color: var(--text); background: var(--bg-active); }
+
+/* Proposed notes (propose_notes) */
+.ai-proposals { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ai-proposals-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 0.75rem; color: var(--text-faint);
+}
+.ai-proposal {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 8px 10px; background: var(--bg-page, var(--bg));
+}
+.ai-proposal.created { opacity: 0.6; }
+.ai-proposal-text { font-size: 0.85rem; }
+.ai-proposal-child { margin: 6px 0 0 10px; padding-left: 10px; border-left: 2px solid var(--line); }
+.ai-proposal-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ai-proposal-chip {
+  font-size: 0.68rem; color: var(--text-sub, var(--text-faint));
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+}
+.ai-proposal-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.ai-chat-turn.user { justify-content: flex-end; }
+.ai-chat-bubble {
+  max-width: 100%;
+  border-radius: var(--radius-lg, 10px);
+  font-size: 0.88rem; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ai-chat-bubble.user {
+  max-width: 85%;
+  padding: 8px 12px;
+  background: var(--bg-active);
+  white-space: pre-wrap;
+}
+.ai-chat-bubble.assistant { width: 100%; }
+.ai-chat-bubble.assistant pre { overflow-x: auto; }
+.ai-chat-tools, .ai-chat-typing, .ai-chat-meta {
+  font-size: 0.72rem; color: var(--text-faint);
+}
+.ai-chat-tools { font-family: var(--font-mono); margin-bottom: 6px; }
+.ai-chat-error {
+  margin-top: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 0.8rem; color: var(--sn-danger, #d9534f);
+}
+.ai-chat-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+
+.ai-chat-composer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 12px 12px;
+}
+.ai-chat-composer textarea {
+  width: 100%; box-sizing: border-box; resize: none;
+  background: var(--bg-page, var(--bg));
+  color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 8px 10px;
+  font: inherit; font-size: 0.88rem;
+}
+.ai-chat-composer textarea:focus { outline: none; border-color: var(--accent); }
+.ai-chat-composer-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 8px;
+}
+
+.ai-chat-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-sub, var(--text));
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  font: inherit; font-size: 0.78rem;
+  cursor: pointer; white-space: nowrap;
+}
+.ai-chat-btn:hover:not(:disabled) { border-color: var(--line-strong, var(--text-faint)); color: var(--text); }
+.ai-chat-btn:disabled { opacity: 0.5; cursor: default; }
+.ai-chat-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.ai-chat-icon-btn {
+  background: none; border: none; color: var(--text-faint);
+  cursor: pointer; padding: 4px; display: flex; align-items: center;
+}
+
+/* Settings section */
+.ai-settings-note, .ai-settings-hint { font-size: 0.75rem; color: var(--text-faint); line-height: 1.5; }
+.ai-settings-note { margin: 0 0 14px; }
+.ai-settings-hint { margin-top: 6px; }
+.ai-settings-label { display: block; font-size: 0.75rem; color: var(--text-sub, var(--text)); margin-bottom: 6px; }
+.ai-settings-row { display: flex; gap: 8px; align-items: center; }
+.ai-settings-input {
+  flex: 1; width: 100%; box-sizing: border-box;
+  background: var(--bg-page, var(--bg)); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 7px 10px; font-family: var(--font-mono); font-size: 0.8rem;
+}
+.ai-settings-error {
+  margin-top: 6px; align-items: flex-start;
+  font-size: 0.75rem; color: var(--sn-danger, #d9534f); line-height: 1.4;
+}
+.ai-settings-key { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-sub, var(--text)); flex: 1; }
+.ai-settings-models {
+  margin-top: 6px; max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.ai-settings-model {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; text-align: left;
+  background: transparent; border: none; border-bottom: 1px solid var(--line);
+  padding: 8px 10px; cursor: pointer; color: var(--text); font-family: inherit;
+}
+.ai-settings-model:hover, .ai-settings-model.active { background: var(--bg-active); }
+.ai-settings-model-name { font-size: 0.82rem; }
+.ai-settings-model-meta { font-size: 0.68rem; color: var(--text-faint); font-family: var(--font-mono); }
+
+@media (max-width: 640px) {
+  .ai-chat-toggle { display: none !important; }
+  /* The mobile panel is the `chat` tab, never the desktop drawer state. */
+  .ai-chat-panel { display: none !important; }
+  [data-mobile-tab="chat"] .ai-chat-panel {
+    display: flex !important;
+    top: env(safe-area-inset-top, 0px);
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    border-left: none;
+    box-shadow: none;
+    z-index: 10;
+  }
+  [data-mobile-tab="chat"] .main-content { display: none !important; }
+  /* The tab bar is the way out; the drawer's close button is redundant here. */
+  .ai-chat-close { display: none !important; }
+  /* Under 16px iOS Safari zooms the page on focus. */
+  .ai-chat-composer textarea, .ai-settings-input { font-size: 16px; }
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────
+   Rule of thumb: only what the user just caused moves, once, briefly —
+   transform/opacity only, nothing idles or loops. One easing for the app. */
+:root {
+  --sn-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sn-dur-fast: 120ms;
+  --sn-dur: 200ms;
+  --sn-dur-slow: 320ms;
+}
+
+/* «Готово», calm variant (utils/doneCelebration.ts): one teal sheen across
+   the card. ::after because the card's background is an inline shorthand a
+   class can't layer under; the card's overflow:hidden clips the sweep. */
+.sn-done-fx::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+    transparent 35%,
+    color-mix(in srgb, var(--sn-success, #60b888) 22%, transparent) 50%,
+    transparent 65%);
+  background-size: 260% 100%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sn-success, #60b888) 45%, transparent);
+  animation: sn-done-sheen 760ms var(--sn-ease) both;
+}
+@keyframes sn-done-sheen {
+  0%   { background-position: 120% 0; opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { background-position: -20% 0; opacity: 0; }
+}
+
+/* «+N XP» rising off a card that just turned done. */
+.sn-portal-xp {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sn-success, #60b888);
+  animation: sn-xp-rise 1100ms var(--sn-ease) both;
+}
+@keyframes sn-xp-rise {
+  0%   { transform: translateY(6px); opacity: 0; }
+  20%  { transform: translateY(0);   opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+
+/* A шиф the user just created settles into place (utils/freshNotes.ts) —
+   only fresh ids, never on mount: the virtualizer remounts cards on scroll. */
+.note-card-inner.sn-enter {
+  animation: sn-enter var(--sn-dur) var(--sn-ease) both;
+}
+@keyframes sn-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* System «reduce motion» switches all of it off, app-wide. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Modals, sheets, dropdowns, the AI drawer — enter only. Exits stay instant:
+   most of these unmount on close, and a faded-out-but-still-there dialog that
+   swallows the next click is worse than no exit animation. */
+[data-modal-panel], [data-sn-pop] {
+  animation: sn-pop-in var(--sn-dur) var(--sn-ease) both;
+}
+:has(> [data-modal-panel]), :has(> [data-sn-pop]), :has(> [data-sn-sheet]) {
+  animation: sn-fade-in var(--sn-dur-fast) ease-out both;
+}
+[data-sn-sheet] {
+  animation: sn-sheet-in var(--sn-dur-slow) var(--sn-ease) both;
+}
+.sn-portal-select, .sn-portal-date, .sn-portal-skill-popover, .sn-portal-feed-ctx > div:last-child, .sn-ctx-menu {
+  animation: sn-pop-in var(--sn-dur-fast) var(--sn-ease) both;
+}
+@media (min-width: 641px) {
+  /* The drawer is always mounted and only toggles display, so this replays on every open. */
+  .ai-chat-panel[data-open="true"] {
+    animation: sn-drawer-in var(--sn-dur-slow) var(--sn-ease) both;
+  }
+}
+@keyframes sn-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sn-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sn-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sn-drawer-in {
+  from { opacity: 0.6; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Branch collapse: the chevron turns. The branch itself appears/disappears at
+   once — animating its height would fight the virtualizer's row measurements. */
+.branch-toggle-chevron {
+  transition: transform var(--sn-dur) var(--sn-ease);
+  transform: rotate(90deg);
+}
+.branch-toggle-chevron[data-collapsed="1"] { transform: none; }
+
+/* Profile «Эта неделя»: four tiles in a row are too tight on a phone. */
+@media (max-width: 480px) {
+  .ov-week-grid { grid-template-columns: 1fr 1fr !important; }
+}

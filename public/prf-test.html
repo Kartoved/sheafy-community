@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sheafy — проверка отпечатка</title>
+<!--
+  Проверка WebAuthn PRF на реальном устройстве — первый шаг «правильной
+  биометрии» (IDEAS.md). Отвечает на три вопроса: отдаёт ли устройство секрет
+  вообще, отдаёт ли его сразу при создании ключа или только при входе (тогда
+  включение — два касания), и одинаков ли секрет от входа к входу, в том числе
+  после перезапуска браузера. Данные Sheafy не трогает: свой ключ доступа
+  «Sheafy — проверка отпечатка», своя запись `prf_test` в localStorage.
+  Ключ привязан к домену. Для тестов используем dev.sheafy.space;
+  ключ с тестового домена не переносится на app.sheafy.space.
+-->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #161c28; --card: #1d2433; --line: #2c3547; --text: #e4e8ef; --sub: #9aa4b5;
+    --accent: #6c9ba3; --ok: #7fb77e; --bad: #d68a78; --warn: #d6b46c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.3rem; margin: 0 0 6px; }
+  h2 { font-size: 0.95rem; margin: 0 0 10px; color: var(--sub); font-weight: 600; }
+  p { margin: 0 0 10px; color: var(--sub); font-size: 0.9rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .verdict { font-size: 1.05rem; font-weight: 600; }
+  .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); } .verdict.wait { color: var(--warn); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; font-size: 0.9rem; padding: 10px 14px; border-radius: 8px; cursor: pointer;
+    background: transparent; color: var(--text); border: 1px solid var(--line);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 0.85rem; }
+  dt { color: var(--sub); } dd { margin: 0; word-break: break-word; }
+  pre {
+    margin: 0; white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, Consolas, monospace;
+    color: var(--text); max-height: 360px; overflow: auto;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Проверка отпечатка (PRF)</h1>
+  <p>
+    Страница проверяет, умеет ли это устройство хранить ключ Sheafy в защищённом хранилище,
+    а не в файлах браузера. Она создаст отдельный ключ доступа «Sheafy — проверка отпечатка»;
+    твои шифы и сид-фраза не участвуют. После проверки ключ можно удалить кнопкой внизу.
+  </p>
+
+  <section>
+    <div id="verdict" class="verdict wait">Ещё не проверено</div>
+    <p id="verdict-sub" style="margin:6px 0 0">Шаг 1 — создать ключ, шаг 2 — войти им. Для полной картины войди ещё раз после перезапуска браузера.</p>
+  </section>
+
+  <section>
+    <h2>1. Создать тестовый ключ</h2>
+    <div class="row">
+      <button class="primary" id="create-platform">На этом устройстве</button>
+      <button id="create-cross">С другого устройства (телефон по QR, аппаратный ключ)</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Войти тестовым ключом</h2>
+    <p id="saved-info">Ключ ещё не создан.</p>
+    <div class="row">
+      <button class="primary" id="login" disabled>Войти</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Отчёт</h2>
+    <p>Скопируй и пришли — по нему видно, что умеет устройство.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button id="copy">Скопировать отчёт</button>
+      <button id="forget">Удалить тестовый ключ</button>
+    </div>
+    <pre id="log"></pre>
+  </section>
+
+  <section>
+    <h2>Устройство</h2>
+    <dl id="env"></dl>
+  </section>
+</main>
+
+<script>
+(() => {
+  const STORE = 'prf_test';
+  const $ = id => document.getElementById(id);
+  const lines = [];
+
+  const log = msg => {
+    const t = new Date().toLocaleTimeString('ru-RU');
+    lines.push(`[${t}] ${msg}`);
+    $('log').textContent = lines.join('\n');
+  };
+
+  const verdict = (cls, text, sub) => {
+    $('verdict').className = 'verdict ' + cls;
+    $('verdict').textContent = text;
+    if (sub !== undefined) $('verdict-sub').textContent = sub;
+  };
+
+  const rand = n => crypto.getRandomValues(new Uint8Array(n));
+  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  // Short fingerprint of the secret: enough to compare runs, says nothing about the secret itself.
+  const fp = async buf => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).slice(0, 4), b => b.toString(16).padStart(2, '0')).join('');
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } };
+  const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+
+  const errText = e => `${e && e.name || 'Error'}: ${e && e.message || e}`;
+
+  function showSaved() {
+    const s = load();
+    $('login').disabled = !s;
+    $('saved-info').textContent = s
+      ? `Ключ создан ${new Date(s.createdAt).toLocaleString('ru-RU')} (${s.attachment || 'тип неизвестен'}).` +
+        (s.fp ? ` Последний отпечаток секрета: ${s.fp}.` : ' Секрет ещё не получали.')
+      : 'Ключ ещё не создан.';
+  }
+
+  async function env() {
+    const rows = [
+      ['Браузер', navigator.userAgent],
+      ['Домен (rpId)', location.hostname],
+      ['Безопасный контекст', String(window.isSecureContext)],
+      ['WebAuthn', String(!!window.PublicKeyCredential)],
+    ];
+    if (window.PublicKeyCredential) {
+      try {
+        rows.push(['Встроенный аутентификатор', String(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())]);
+      } catch (e) { rows.push(['Встроенный аутентификатор', errText(e)]); }
+      if (PublicKeyCredential.getClientCapabilities) {
+        try {
+          const caps = await PublicKeyCredential.getClientCapabilities();
+          for (const k of ['extension:prf', 'hybridTransport', 'passkeyPlatformAuthenticator', 'userVerifyingPlatformAuthenticator', 'signalUnknownCredential']) {
+            rows.push([k, k in caps ? String(caps[k]) : '—']);
+          }
+        } catch (e) { rows.push(['getClientCapabilities', errText(e)]); }
+      } else {
+        rows.push(['getClientCapabilities', 'нет (браузер не сообщает заранее, проверяем делом)']);
+      }
+    }
+    $('env').innerHTML = '';
+    for (const [k, v] of rows) {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      $('env').append(dt, dd);
+      log(`${k}: ${v}`);
+    }
+  }
+
+  async function create(attachment) {
+    const salt = rand(32);
+    const label = attachment === 'platform' ? 'на этом устройстве' : 'с другого устройства';
+    log(`— Создание ключа ${label}…`);
+    let cred;
+    try {
+      cred = await navigator.credentials.create({
+        publicKey: {
+          rp: { id: location.hostname, name: 'Sheafy' },
+          user: { id: rand(16), name: 'sheafy-prf-test', displayName: 'Sheafy — проверка отпечатка (можно удалить)' },
+          challenge: rand(32),
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: attachment, userVerification: 'required', residentKey: 'preferred' },
+          hints: attachment === 'platform' ? ['client-device'] : ['hybrid', 'security-key'],
+          extensions: { prf: { eval: { first: salt } } },
+          timeout: 120000,
+        },
+      });
+    } catch (e) {
+      log(`Создание не удалось — ${errText(e)}`);
+      verdict('bad', 'Ключ не создался', 'NotAllowedError обычно значит «отменено» или «вышло время». Попробуй ещё раз; если повторяется — это ответ.');
+      return;
+    }
+    const ext = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
+    const prf = ext.prf;
+    const first = prf && prf.results && prf.results.first;
+    const transports = cred.response.getTransports ? cred.response.getTransports() : [];
+    log(`Создан. Тип: ${cred.authenticatorAttachment || 'не сообщён'}; транспорты: ${transports.join(', ') || '—'}`);
+    log(`prf при создании: ${prf ? JSON.stringify({ enabled: prf.enabled, results: !!prf.results }) : 'расширение не вернулось'}`);
+    const state = {
+      id: b64u(cred.rawId), salt: b64u(salt), transports,
+      attachment: cred.authenticatorAttachment || attachment, createdAt: Date.now(),
+      enabled: prf ? prf.enabled : null, atCreate: !!first, fp: null,
+    };
+    if (first) {
+      state.fp = await fp(first);
+      log(`Секрет выдан сразу при создании (${first.byteLength} байт), отпечаток ${state.fp}. Включение — одно касание.`);
+    } else if (prf && prf.enabled) {
+      log('PRF включён, но секрет при создании не выдан — понадобится второе касание (шаг 2).');
+    } else {
+      log('Устройство не подтвердило PRF. Если вход на шаге 2 тоже не даст секрета — PRF здесь нет.');
+    }
+    save(state);
+    showSaved();
+    verdict('wait', 'Ключ создан — теперь шаг 2', 'Войди тестовым ключом: это главная проверка.');
+  }
+
+  async function login() {
+    const s = load();
+    if (!s) return;
+    log('— Вход тестовым ключом…');
+    let assertion;
+    try {
+      assertion = await navigator.credentials.get({
+        publicKey: {
+          rpId: location.hostname,
+          challenge: rand(32),
+          allowCredentials: [{ type: 'public-key', id: unb64u(s.id), transports: s.transports && s.transports.length ? s.transports : undefined }],
+          userVerification: 'required',
+          extensions: { prf: { eval: { first: unb64u(s.salt) } } },
+          timeout: 120000,
+        },
+      });
+    } catch (e) {
+      log(`Вход не удался — ${errText(e)}`);
+      verdict('bad', 'Вход не удался', 'Если ключ удалён из менеджера паролей — создай новый на шаге 1.');
+      return;
+    }
+    const ext = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+    const first = ext.prf && ext.prf.results && ext.prf.results.first;
+    if (!first) {
+      log(`Вход прошёл, но секрета нет. prf: ${ext.prf ? JSON.stringify(ext.prf) : 'расширение не вернулось'}`);
+      verdict('bad', '❌ PRF здесь не работает', 'Отпечаток подтверждается, но секрет устройство не отдаёт. На этом устройстве остаётся пароль.');
+      return;
+    }
+    const now = await fp(first);
+    const same = s.fp ? now === s.fp : null;
+    log(`Секрет получен (${first.byteLength} байт), отпечаток ${now}` +
+      (same === null ? ' — первый раз, сравнить пока не с чем.' : same ? ' — совпадает с прошлым ✅' : ` — НЕ совпадает с прошлым (${s.fp}) ❌`));
+    s.fp = now;
+    s.lastLogin = Date.now();
+    save(s);
+    showSaved();
+    if (same === false) {
+      verdict('bad', '❌ Секрет меняется', 'Тем же ключом и той же солью пришёл другой секрет — на него нельзя запереть фразу.');
+    } else {
+      verdict('ok', '✅ PRF работает', same === null
+        ? 'Войди ещё раз (лучше после перезапуска браузера) — проверим, что секрет не меняется.'
+        : 'Секрет стабилен. Проверь ещё после перезапуска браузера, если ещё не проверял.');
+    }
+  }
+
+  async function forget() {
+    const s = load();
+    if (!s) { log('Тестового ключа нет.'); return; }
+    if (PublicKeyCredential.signalUnknownCredential) {
+      try {
+        await PublicKeyCredential.signalUnknownCredential({ rpId: location.hostname, credentialId: s.id });
+        log('Браузер попросил менеджер паролей удалить тестовый ключ. Проверь, что он пропал.');
+      } catch (e) { log(`Удалить через браузер не вышло — ${errText(e)}`); }
+    } else {
+      log('Браузер не умеет удалять ключи сам — удали «Sheafy — проверка отпечатка» в менеджере паролей вручную.');
+    }
+    try { localStorage.removeItem(STORE); } catch {}
+    showSaved();
+    verdict('wait', 'Ещё не проверено', 'Шаг 1 — создать ключ, шаг 2 — войти им.');
+  }
+
+  async function copy() {
+    const text = lines.join('\n');
+    try { await navigator.clipboard.writeText(text); log('Отчёт скопирован.'); }
+    catch {
+      const r = document.createRange(); r.selectNodeContents($('log'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      log('Скопировать не дали — отчёт выделен, скопируй вручную.');
+    }
+  }
+
+  const guard = fn => async () => {
+    document.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try { await fn(); } catch (e) { log(`Сбой — ${errText(e)}`); }
+    finally {
+      document.querySelectorAll('button').forEach(b => { b.disabled = false; });
+      showSaved();
+    }
+  };
+
+  $('create-platform').onclick = guard(() => create('platform'));
+  $('create-cross').onclick = guard(() => create('cross-platform'));
+  $('login').onclick = guard(login);
+  $('forget').onclick = guard(forget);
+  $('copy').onclick = copy;
+
+  if (!window.PublicKeyCredential) {
+    verdict('bad', '❌ Браузер не поддерживает WebAuthn');
+  } else if (load()) {
+    verdict('wait', 'Ключ уже создан — войди им (шаг 2)');
+  }
+  showSaved();
+  env();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+/* ════════════════════════════════════════════════════════════════════
+   Helm Lab — experimental copy of the Helm theme.
+   AUTO-GENERATED from index.css's [data-theme="helm"] rules, then free to
+   diverge. Edit THIS file to experiment; the original Helm stays untouched.
+   Shares the global @keyframes (e.g. sn-dragon-breathe) with Helm.
+   ════════════════════════════════════════════════════════════════════ */
+
+
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Helm — luxury dark: near-black, green accent, zero radius    ── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Helm — Cyber-Zen Samurai: steel mist + vermilion seal ─────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="helm-lab"] {
+  /* Steel-mist palette — sampled from washi paper & overcast sky */
+  --bg:          #eef2f6;
+  --bg-page:     #e3eaf1;
+  --bg-hover:    rgba(29, 39, 51, 0.045);
+  --bg-active:   rgba(29, 39, 51, 0.085);
+  --bg-aside:    rgba(29, 39, 51, 0.025);
+
+  /* Ink hierarchy */
+  --text:        #1d2733;
+  --text-sub:    #3d5166;
+  --text-faint:  #6b7f93;
+
+  /* Vermilion — used like a hanko seal, never as fill */
+  --accent:      #b8443a;
+  --accent-warm: #c95448;
+  --accent-bg:   rgba(184, 68, 58, 0.07);
+  /* No stray orange in the ink palette — flame/work/todo borrow vermilion */
+  --sn-orange:   #b8443a;
+
+  /* Hairlines */
+  --line:        rgba(29, 39, 51, 0.09);
+  --line-strong: rgba(29, 39, 51, 0.18);
+
+  /* Surfaces — sumi-e washi: cool desaturated grey, never pure white */
+  --card-bg:     rgba(218, 225, 233, 0.55);
+  --sidebar-bg:  rgba(205, 214, 224, 0.78);
+
+  /* Brutalist geometry */
+  --radius:      0px;
+  --radius-lg:   0px;
+
+  /* Soft, paper-flat shadows */
+  --shadow-sm:   0 1px 0 rgba(29, 39, 51, 0.05);
+  --shadow-md:   0 1px 0 rgba(29, 39, 51, 0.06), 0 8px 24px rgba(29, 39, 51, 0.07);
+  --shadow-lg:   0 24px 60px rgba(29, 39, 51, 0.14);
+
+  /* Status chips — desaturated, ink-on-paper */
+  --chip-todo-bg:    rgba(184, 68, 58, 0.10);
+  --chip-todo-text:  #9a3a30;
+  --chip-doing-bg:   rgba(29, 39, 51, 0.08);
+  --chip-doing-text: #1d2733;
+  --chip-done-bg:    rgba(29, 39, 51, 0.05);
+  --chip-done-text:  #5c6d80;
+
+  --note-accent-todo:     #b8443a;
+  --note-accent-doing:    #1d2733;
+  --note-accent-done:     #93a2b3;
+  --note-accent-archived: rgba(29, 39, 51, 0.18);
+  --note-accent-none:     rgba(29, 39, 51, 0.12);
+}
+
+
+/* Steel-mist gradient + rice-paper grain — full-bleed fixed background */
+[data-theme="helm-lab"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* Warm light bloom — gives the flat washi a touch of depth in the centre. */
+    radial-gradient(ellipse 130% 55% at 50% 40%, rgba(245, 240, 228, 0.75) 0%, rgba(245, 240, 228, 0) 62%),
+    /* Warm washi-paper column — same family as the landing (#ece4d3):
+       slightly deeper warm edges, luminous warm middle. */
+    linear-gradient(178deg, #e7dfcd 0%, #ece4d3 30%, #f0e9da 50%, #ece4d3 72%, #e4dbc7 100%);
+  animation: sn-helm-breathe 36s ease-in-out infinite alternate;
+}
+
+
+/* Washi paper grain — two-layer feTurbulence: coarse fibre + fine warm noise */
+[data-theme="helm-lab"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.43; /* Helm Lab: half the grain of Helm (was 0.85) */
+  mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.20  0 0 0 0 0.16  0 0 0 0 0.11  0 0 0 0.22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.28  0 0 0 0 0.22  0 0 0 0.10 0'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+}
+
+
+/* Sumi-e Chinese dragon — sits in the gap between feed and right sidebar.
+   Static image (public/dragon.png) blended onto the steel-mist background
+   via mix-blend-mode: multiply so the cream paper of the painting drops out
+   and only the ink remains. */
+[data-theme="helm-lab"] .app-root::after {
+  content: '';
+  position: fixed;
+  top: 50%;
+  /* Anchored to the right sidebar's inner edge; JS (App.tsx "Helm dragon fit")
+     overrides --sn-dragon-right / --sn-dragon-w with live measurements so the
+     dragon fills the real gap and never overlaps the feed. The clamp() fallback
+     reproduces the same math (gap = 50vw - 608px, minus 32px breathing) for
+     first paint / no-JS. */
+  right: var(--sn-dragon-right, 236px);
+  transform: translateY(-50%);
+  width: var(--sn-dragon-w, clamp(0px, calc(50vw - 640px), 300px));
+  height: 88vh;            /* tall enough to feel "long Chinese dragon" without crowding */
+  max-height: 980px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  /* Dissolve head & tail into mist — dragon emerges from cloud, never hard-cut */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%);
+  /* Living ink: a slow elliptical drift — the dragon floats and sways through
+     the mist while breathing (opacity + scale). Uses the independent
+     translate/rotate/scale properties so they compose with the translateY(-50%)
+     centering above (transform stays untouched). Compositor-only — no
+     layout/paint — so it's cheap on battery. Full loop (0%==100%), not
+     alternate, so the motion never stalls at the extremes. */
+  animation: sn-dragon-breathe 16s ease-in-out infinite;
+}
+
+
+/* Respect reduced-motion: hold the dragon still at a calm mid opacity. */
+@media (prefers-reduced-motion: reduce) {
+
+  [data-theme="helm-lab"] .app-root::after {
+    animation: none;
+    opacity: 0.54;
+  }
+}
+
+
+/* Backstop hide on narrow viewports (JS also zeroes --sn-dragon-w < 1300px) */
+@media (max-width: 1300px) {
+
+  [data-theme="helm-lab"] .app-root::after { display: none; }
+}
+
+
+[data-theme="helm-lab"] body      { background: transparent; letter-spacing: 0.005em; }
+
+[data-theme="helm-lab"] .app-root { background: transparent !important; }
+
+
+/* Feeds sidebar — transparent, ink hairline border */
+[data-theme="helm-lab"] .feeds-sidebar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  /* Dissolving edge — hairline fades into mist at top & bottom, no hard box */
+  border-right: 1px solid transparent !important;
+  border-image: linear-gradient(to bottom, transparent 0%, rgba(29, 39, 51, 0.14) 18%, rgba(29, 39, 51, 0.14) 82%, transparent 100%) 1 !important;
+}
+
+[data-theme="helm-lab"] .feed-logo-sep {
+  background: rgba(29, 39, 51, 0.10) !important;
+}
+
+/* Feed icons — square zen style, vermilion active ring */
+[data-theme="helm-lab"] .sn-feed-icon {
+  border-radius: 4px !important;
+  outline: none !important;
+  transition: border-color 120ms ease, border-radius 120ms ease !important;
+}
+
+[data-theme="helm-lab"] .sn-feed-icon[data-active="1"] {
+  border-radius: 6px !important;
+  border: 2px solid rgba(184, 68, 58, 0.75) !important;
+  outline: none !important;
+}
+
+/* Add / Import buttons in feeds sidebar — ink square */
+[data-theme="helm-lab"] .feeds-sidebar .feed-item > div[style*="borderRadius: '12px'"],
+[data-theme="helm-lab"] .feeds-sidebar .feed-item > div > div {
+  border-radius: 4px !important;
+}
+
+
+/* Header — transparent, floats over gradient, single ink hairline below */
+[data-theme="helm-lab"] .app-header {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid transparent !important;
+  border-image: linear-gradient(to right, transparent 0%, rgba(29, 39, 51, 0.12) 15%, rgba(29, 39, 51, 0.12) 85%, transparent 100%) 1 !important;
+  box-shadow: none !important;
+}
+
+
+/* Note cards — no panel, no frame. A single hand-painted ink stroke below. */
+[data-theme="helm-lab"] .note-card-inner {
+  background-color: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  /* More air — generous vertical breathing so cards float on the mist */
+  padding: 18px 40px 24px 18px !important;
+  transition: background-color 120ms ease;
+  /* Ink-stroke divider — straight line fading at both ends like a brush mark */
+  background-image: linear-gradient(to right, transparent 0%, rgba(29,39,51,0.22) 14%, rgba(29,39,51,0.22) 86%, transparent 100%) !important;
+  background-repeat: no-repeat !important;
+  background-position: bottom center !important;
+  background-size: 100% 1px !important;
+}
+
+
+[data-theme="helm-lab"] .note-card-inner:hover {
+  background-color: rgba(29, 39, 51, 0.03) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  /* Hover: slightly denser ink stroke */
+  background-image: linear-gradient(to right, transparent 0%, rgba(29,39,51,0.40) 14%, rgba(29,39,51,0.40) 86%, transparent 100%) !important;
+}
+
+
+/* Status left-stripe removed entirely — the status chip already carries the signal. */
+[data-theme="helm-lab"] .note-card-inner::before { content: none !important; }
+
+[data-theme="helm-lab"] .note-card-inner[data-status="note"]::before,
+[data-theme="helm-lab"] .note-card-inner[data-status="todo"]::before,
+[data-theme="helm-lab"] .note-card-inner[data-status="doing"]::before,
+[data-theme="helm-lab"] .note-card-inner[data-status="done"]::before,
+[data-theme="helm-lab"] .note-card-inner[data-status="archived"]::before { content: none !important; }
+
+
+/* ── Right sidebar — transparent, ink hairline, matches dashboard ─────── */
+[data-theme="helm-lab"] .right-sidebar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-left: 1px solid transparent !important;
+  border-image: linear-gradient(to bottom, transparent 0%, rgba(29, 39, 51, 0.14) 18%, rgba(29, 39, 51, 0.14) 82%, transparent 100%) 1 !important;
+}
+
+/* Section labels ("НАВЫКИ", "ТЕГИ") — lowercase, faded (chosen font) */
+[data-theme="helm-lab"] .right-sidebar > div > div[style*="textTransform: 'uppercase'"],
+[data-theme="helm-lab"] .right-sidebar > div > div > div[style*="textTransform: 'uppercase'"],
+[data-theme="helm-lab"] .right-sidebar div[style*="letterSpacing: '0.06em'"] {
+  font-family: var(--font-body) !important;
+  text-transform: lowercase !important;
+  font-weight: 400 !important;
+  color: rgba(29, 39, 51, 0.45) !important;
+  letter-spacing: 0.08em !important;
+  font-size: 0.65rem !important;
+}
+
+/* "Сбросить дату" button — ink outline */
+[data-theme="helm-lab"] .right-sidebar button[style*="border: '1px solid var(--line)'"] {
+  border-color: rgba(29, 39, 51, 0.18) !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.45) !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.04em !important;
+}
+
+[data-theme="helm-lab"] .right-sidebar button[style*="border: '1px solid var(--line)'"]:hover {
+  border-color: rgba(184, 68, 58, 0.45) !important;
+  color: #9a3a30 !important;
+}
+
+/* Tag pills — ink outlined, no rounded fills */
+[data-theme="helm-lab"] .tag-pill {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.25) !important;
+  color: rgba(29, 39, 51, 0.65) !important;
+  border-radius: 2px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.02em !important;
+  transition: border-color 120ms ease, color 120ms ease !important;
+}
+
+[data-theme="helm-lab"] .tag-pill:hover {
+  border-color: rgba(29, 39, 51, 0.50) !important;
+  color: #1d2733 !important;
+}
+
+[data-theme="helm-lab"] .tag-pill.active {
+  border-color: rgba(184, 68, 58, 0.65) !important;
+  color: #9a3a30 !important;
+  background: rgba(184, 68, 58, 0.06) !important;
+}
+
+
+/* ── Search bar: inkstone — one bottom ink line, nothing else ────────── */
+[data-theme="helm-lab"] .search-bar,
+[data-theme="helm-lab"] .sidebar-search-wrapper input {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(29, 39, 51, 0.22) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #1d2733 !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="helm-lab"] .search-bar:focus,
+[data-theme="helm-lab"] .sidebar-search-wrapper input:focus {
+  border-bottom-color: rgba(184, 68, 58, 0.55) !important;
+  outline: none !important;
+}
+
+
+/* ── Feed-items in left sidebar: ink hover, no color ─────────────────── */
+[data-theme="helm-lab"] .feed-item {
+  border-radius: 0 !important;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+[data-theme="helm-lab"] .feed-item:hover {
+  background: rgba(29, 39, 51, 0.04) !important;
+}
+
+[data-theme="helm-lab"] .feed-item.active,
+[data-theme="helm-lab"] .feed-item[data-active="true"] {
+  background: rgba(29, 39, 51, 0.07) !important;
+  color: #1d2733 !important;
+}
+
+/* Status counter dots in sidebar — recolor to zen palette */
+[data-theme="helm-lab"] .feed-item [style*="background: #c84040"],
+[data-theme="helm-lab"] .feed-item [style*="background:#c84040"] {
+  background: #9a3a30 !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Mini-calendar — koyomi (暦) style ─────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+[data-theme="helm-lab"] .sn-mini-calendar {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.03em;
+}
+
+
+/* Header: month name in lowercase, kanji marginalia, year */
+[data-theme="helm-lab"] .sn-cal-title {
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  color: #1d2733 !important;
+}
+
+[data-theme="helm-lab"] .sn-cal-month {
+  text-transform: lowercase;
+  font-size: 0.92rem;
+}
+
+[data-theme="helm-lab"] .sn-cal-year {
+  font-size: 0.78rem;
+  color: rgba(29, 39, 51, 0.55);
+  font-weight: 400;
+}
+
+
+/* Nav arrows: thin ink brush strokes — use enso-brush filter for organic edge */
+[data-theme="helm-lab"] .sn-cal-nav {
+  color: rgba(29, 39, 51, 0.55) !important;
+  font-size: 1.1rem !important;
+  font-weight: 300 !important;
+  filter: url(#sn-enso-brush);
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+[data-theme="helm-lab"] .sn-cal-nav:hover {
+  color: #b8443a !important;
+}
+
+[data-theme="helm-lab"] .sn-cal-nav[data-dir="prev"]:hover { transform: translateX(-1px); }
+
+[data-theme="helm-lab"] .sn-cal-nav[data-dir="next"]:hover { transform: translateX(1px); }
+
+
+/* Day-of-week: latin lowercase + kanji watermark below */
+[data-theme="helm-lab"] .sn-cal-dow {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  font-weight: 400 !important;
+  text-transform: lowercase;
+  color: rgba(29, 39, 51, 0.55) !important;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="helm-lab"] .sn-cal-dow-latin {
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+/* Sunday header reads like any other weekday — no vermilion tint (Helm Lab). */
+
+
+/* Day cells: no bg, no rounded fills — just numbers */
+[data-theme="helm-lab"] .sn-cal-cell {
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.78) !important;
+  font-weight: 400 !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.82rem !important;
+  transition: color 120ms ease, opacity 120ms ease !important;
+}
+
+/* Has notes → full ink */
+[data-theme="helm-lab"] .sn-cal-cell[data-has-notes="1"] {
+  color: #1d2733 !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+}
+
+/* Hover for navigable days */
+[data-theme="helm-lab"] .sn-cal-cell[data-has-notes="1"]:hover {
+  color: #b8443a !important;
+}
+
+/* Weekends carry no special color — only days with notes and today stand out.
+   Every other day falls back to the uniform base .sn-cal-cell ink. */
+
+/* Today = vermilion seal — clean circle, number reversed white */
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"] {
+  position: relative;
+  color: #fdf6ec !important;
+  font-weight: 700 !important;
+  z-index: 0;
+}
+
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.7em;
+  height: 1.7em;
+  transform: translate(-50%, -50%);
+  background: #b8443a;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"] .sn-cal-day-num {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Selected = outlined ink square, no fill */
+[data-theme="helm-lab"] .sn-cal-cell[data-selected="1"] {
+  position: relative;
+  background: transparent !important;
+  color: #1d2733 !important;
+  font-weight: 700 !important;
+  z-index: 0;
+}
+
+[data-theme="helm-lab"] .sn-cal-cell[data-selected="1"]::before {
+  content: '';
+  position: absolute;
+  inset: 2px 14%;
+  background: transparent;
+  border: 1px solid rgba(29, 39, 51, 0.85);
+  filter: url(#sn-enso-brush);
+  z-index: -1;
+}
+
+/* Selected + today: keep hanko fill, override the outline */
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"][data-selected="1"] {
+  color: #fdf6ec !important;
+}
+
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"][data-selected="1"]::before {
+  /* Re-assert the centered hanko circle. The [data-selected] rule above swaps
+     in `inset` positioning but leaves today's translate + width/height in place,
+     so without restoring the full geometry here the disc gets shoved into the
+     corner ("круглишок уходит вбок"). */
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 1.7em;
+  height: 1.7em;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #b8443a;
+  border: 2px solid rgba(29, 39, 51, 0.85);
+  filter: none;
+}
+
+
+/* Note-dot → sumi-e ink drop with soft bleed */
+[data-theme="helm-lab"] .sn-cal-dot {
+  background: #1d2733 !important;
+  width: 3px !important;
+  height: 3px !important;
+  bottom: 2px !important;
+  filter: url(#sn-enso-bleed);
+  opacity: 0.7;
+}
+
+[data-theme="helm-lab"] .sn-cal-cell[data-today="1"] .sn-cal-dot {
+  background: #fdf6ec !important;
+}
+
+
+/* ── Skill rows: framed like tag pills, same ink outline ─────────────── */
+[data-theme="helm-lab"] .skill-chip-row {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.25) !important;
+  border-radius: 2px !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.02em;
+  color: rgba(29, 39, 51, 0.72) !important;
+  transition: border-color 120ms ease, background 120ms ease !important;
+}
+
+[data-theme="helm-lab"] .skill-chip-row:hover {
+  background: rgba(29, 39, 51, 0.03) !important;
+  border-color: rgba(29, 39, 51, 0.50) !important;
+}
+
+/* Active (selected) skill — vermilion frame, matching tag-pill.active */
+[data-theme="helm-lab"] .skill-chip-row[style*="var(--bg-active)"] {
+  border-color: rgba(184, 68, 58, 0.65) !important;
+  background: rgba(184, 68, 58, 0.06) !important;
+}
+
+
+/* ── View-mode toggle (Лента / Канбан): ink button group ─────────────── */
+[data-theme="helm-lab"] .sn-viewmode-group {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+  padding: 1px !important;
+}
+
+[data-theme="helm-lab"] .sn-viewmode-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.55) !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  font-weight: 500 !important;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+[data-theme="helm-lab"] .sn-viewmode-btn:hover {
+  color: #1d2733 !important;
+  background: rgba(29, 39, 51, 0.04) !important;
+}
+
+[data-theme="helm-lab"] .sn-viewmode-btn[data-active="1"] {
+  background: rgba(184, 68, 58, 0.08) !important;
+  border-color: rgba(184, 68, 58, 0.35) !important;
+  color: #9a3a30 !important;
+}
+
+
+/* ── Quests filter button — same language as view-mode ────────────────── */
+[data-theme="helm-lab"] .sn-quests-btn {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.55) !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  font-weight: 500 !important;
+}
+
+[data-theme="helm-lab"] .sn-quests-btn:hover {
+  color: #1d2733 !important;
+  background: rgba(29, 39, 51, 0.04) !important;
+  border-color: rgba(29, 39, 51, 0.28) !important;
+}
+
+[data-theme="helm-lab"] .sn-quests-btn[data-active="1"] {
+  background: rgba(184, 68, 58, 0.08) !important;
+  border-color: rgba(184, 68, 58, 0.35) !important;
+  color: #9a3a30 !important;
+}
+
+
+/* ── Feed toolbar — transparent, floats over gradient ─────────────────── */
+[data-theme="helm-lab"] .feed-toolbar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* Inner button-group wrappers (свернуть всё container, viewmode group) */
+[data-theme="helm-lab"] .feed-toolbar > div > div[style*="background"],
+[data-theme="helm-lab"] .sn-viewmode-group {
+  background: transparent !important;
+  border-color: rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+}
+
+
+/* ── "Свернуть всё" and similar feed-toolbar utility buttons ──────────── */
+[data-theme="helm-lab"] .feed-toolbar button:not(.sn-viewmode-btn):not(.sn-quests-btn):not(.sn-chip):not(.sn-publish-btn) {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.62) !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  font-weight: 500 !important;
+}
+
+[data-theme="helm-lab"] .feed-toolbar button:not(.sn-viewmode-btn):not(.sn-quests-btn):not(.sn-chip):not(.sn-publish-btn):hover {
+  background: rgba(29, 39, 51, 0.04) !important;
+  border-color: rgba(29, 39, 51, 0.28) !important;
+  color: #1d2733 !important;
+}
+
+
+/* ── Goal banner (цитата) — ink text framed by vermilion 「」 corner quotes ── */
+[data-theme="helm-lab"] .sn-goal-banner {
+  font-size: clamp(1.05rem, 2.5vw, 1.4rem) !important;
+  font-style: normal !important;
+  color: var(--text) !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word !important;
+  line-height: 1.45 !important;
+  padding: 8px 0 10px !important;
+  border-bottom: none !important;
+  cursor: text !important;
+}
+/* Vermilion Japanese quote marks — read it as a deliberate inscription */
+[data-theme="helm-lab"] .sn-goal-banner::before,
+[data-theme="helm-lab"] .sn-goal-banner::after {
+  color: #b8443a;
+  font-size: 1.15em;
+  font-weight: 600;
+  vertical-align: -0.06em;
+  opacity: 0.92;
+}
+[data-theme="helm-lab"] .sn-goal-banner::before { content: '「 '; }
+[data-theme="helm-lab"] .sn-goal-banner::after  { content: ' 」'; }
+
+/* Editing field: ink text, vermilion underline (brackets only on the display
+   span — ::before/::after don't render on <input>). */
+[data-theme="helm-lab"] input.sn-goal-banner {
+  font-size: clamp(1.05rem, 2.5vw, 1.4rem) !important;
+  font-style: normal !important;
+  color: var(--text) !important;
+  text-align: center !important;
+  border-bottom: 1px solid rgba(184, 68, 58, 0.35) !important;
+}
+
+[data-theme="helm-lab"] input.sn-goal-banner::placeholder {
+  color: var(--text-faint) !important;
+  font-style: normal !important;
+}
+
+
+/* ── Pomodoro ring as ensō (円相) — ink brush circle ──────────────────── */
+[data-theme="helm-lab"] .sn-pomodoro-ring {
+  /* Slight off-axis tilt — calligraphic gesture is never perfectly upright */
+  transform: rotate(-94deg) !important;
+}
+
+/* Hide the faint background track entirely — pure ensō has no scaffolding */
+[data-theme="helm-lab"] .sn-pomodoro-ring .sn-enso-track {
+  display: none !important;
+}
+
+/* Diffuse ink-bleed halo — wider, blurred, low opacity (only shows under helm) */
+[data-theme="helm-lab"] .sn-pomodoro-ring .sn-enso-halo {
+  stroke: #1d2733 !important;
+  stroke-width: 7 !important;
+  opacity: 0.10;
+  filter: url(#sn-enso-bleed);
+}
+
+[data-theme="helm-lab"] .sn-pomodoro-ring .sn-enso-halo { display: inline; }
+
+
+/* Main brush stroke — thin ink tail, organic edge via low-freq displacement */
+[data-theme="helm-lab"] .sn-pomodoro-ring .sn-enso-progress {
+  stroke: #1d2733 !important;
+  stroke-width: 3 !important;
+  filter: url(#sn-enso-brush);
+}
+
+[data-theme="helm-lab"] .sn-pomodoro-ring .sn-enso-thick {
+  display: inline;
+  stroke: #1d2733 !important;
+  filter: url(#sn-enso-brush);
+  opacity: 0.92;
+}
+
+
+/* ── Profile row (Wood LVL 1) — washi tile ────────────────────────────── */
+[data-theme="helm-lab"] .sn-profile-row {
+  border-radius: 0 !important;
+}
+
+[data-theme="helm-lab"] .sn-profile-row:hover {
+  background: rgba(29, 39, 51, 0.04) !important;
+}
+
+/* Avatar circle inside profile row — desaturate the accent disc */
+[data-theme="helm-lab"] .sn-profile-row > div:first-child {
+  background: rgba(29, 39, 51, 0.06) !important;
+  border-color: rgba(29, 39, 51, 0.18) !important;
+  color: #9a3a30 !important;
+}
+
+/* LVL label — vermilion, slight tracking */
+[data-theme="helm-lab"] .sn-profile-row span[style*="var(--accent)"] {
+  color: #9a3a30 !important;
+  letter-spacing: 0.08em !important;
+}
+
+
+/* ── Streak card (🔥4 ❄0 ⚡+4%) — flat washi panel, ink-only ──────────── */
+[data-theme="helm-lab"] .sn-streak-card {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.10) !important;
+  border-radius: 0 !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.04em;
+  color: rgba(29, 39, 51, 0.72) !important;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+[data-theme="helm-lab"] .sn-streak-card:hover {
+  background: rgba(29, 39, 51, 0.03) !important;
+  border-color: rgba(29, 39, 51, 0.22) !important;
+}
+
+/* Digit spans stay ink for readability; the icon spans (those wrapping an
+   <svg>) keep their own colours so flame/freeze/XP read in colour like the
+   quests screen — flame borrows --sn-orange (vermilion in Helm). */
+[data-theme="helm-lab"] .sn-streak-card span:not(:has(svg)) {
+  color: #1d2733 !important;
+}
+
+
+/* Settings modal — glass panel with vermilion hairline frame */
+[data-theme="helm-lab"] .settings-card {
+  background: rgba(248, 250, 252, 0.86) !important;
+  backdrop-filter: blur(24px) saturate(110%);
+  -webkit-backdrop-filter: blur(24px) saturate(110%);
+  border: 1px solid rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 1px rgba(184, 68, 58, 0.10),
+    0 28px 70px rgba(29, 39, 51, 0.18) !important;
+}
+
+
+/* Monospace data — timestamps, counters, log-like elements */
+[data-theme="helm-lab"] .note-meta,
+[data-theme="helm-lab"] .note-time,
+[data-theme="helm-lab"] time,
+[data-theme="helm-lab"] .chip {
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+  font-feature-settings: 'tnum' 1;
+}
+
+
+/* ── Chips: ink notations on washi margin ──────────────────────────── */
+/* Base: no fill, hairline border, ink-grey text — like pencil marginalia */
+[data-theme="helm-lab"] .sn-chip {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.14) !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.62) !important;
+  font-family: var(--font-body) !important;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  box-shadow: none !important;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+
+[data-theme="helm-lab"] .sn-chip:hover {
+  background: rgba(29, 39, 51, 0.04) !important;
+  border-color: rgba(29, 39, 51, 0.28) !important;
+  color: #1d2733 !important;
+}
+
+
+/* Status chip (PropChip via SnSelect) — Edo-pigment palette */
+/* todo → 朱 shu, but faded / sun-bleached — softer than a fresh hanko */
+[data-theme="helm-lab"] .sn-chip[data-chip-value="todo"] {
+  background: rgba(184, 68, 58, 0.08) !important;
+  border-color: rgba(184, 68, 58, 0.40) !important;
+  color: #9a3a30 !important;
+}
+
+/* doing → 藍 ai / indigo */
+[data-theme="helm-lab"] .sn-chip[data-chip-value="doing"] {
+  background: transparent !important;
+  border-color: #3a5169 !important;
+  color: #3a5169 !important;
+}
+
+/* done → 苔 koke / moss */
+[data-theme="helm-lab"] .sn-chip[data-chip-value="done"] {
+  background: transparent !important;
+  border-color: rgba(107, 122, 90, 0.55) !important;
+  color: #6b7a5a !important;
+}
+
+/* note → kept neutral, ink-faded */
+[data-theme="helm-lab"] .sn-chip[data-chip-value="note"] {
+  border-color: rgba(29, 39, 51, 0.10) !important;
+  color: rgba(29, 39, 51, 0.45) !important;
+}
+
+/* archived → 鼠 nezumi / mouse-grey, ghosted */
+[data-theme="helm-lab"] .sn-chip[data-chip-value="archived"] {
+  border-color: rgba(29, 39, 51, 0.10) !important;
+  color: rgba(29, 39, 51, 0.32) !important;
+}
+
+
+/* Active states for other chips: subtle ink emphasis, never colored fill */
+[data-theme="helm-lab"] .sn-chip[data-chip-active="1"] {
+  background: rgba(29, 39, 51, 0.05) !important;
+  border-color: rgba(29, 39, 51, 0.32) !important;
+  color: #1d2733 !important;
+}
+
+
+/* Skill chip when bound — moss-tinted hairline */
+[data-theme="helm-lab"] .sn-chip[data-chip-kind="skill"][data-chip-active="1"] {
+  border-color: rgba(107, 122, 90, 0.50) !important;
+  color: #6b7a5a !important;
+}
+
+
+/* Backlinks chip — indigo when open */
+[data-theme="helm-lab"] .sn-chip[data-chip-kind="backlinks"][data-chip-active="1"] {
+  border-color: rgba(58, 81, 105, 0.55) !important;
+  color: #3a5169 !important;
+  background: transparent !important;
+}
+
+
+/* Date input editing — paper-flat */
+[data-theme="helm-lab"] .sn-chip[type="date"],
+[data-theme="helm-lab"] .sn-chip[type="number"] {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(29, 39, 51, 0.22) !important;
+  color: #1d2733 !important;
+}
+
+
+/* ── Publish button: ink vermilion outline — NOT a solid seal ─────── */
+[data-theme="helm-lab"] .sn-publish-btn {
+  background: transparent !important;
+  border: 1px solid rgba(184, 68, 58, 0.60) !important;
+  border-radius: 0 !important;
+  color: #9a3a30 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em; /* Helm Lab: tightened from 0.22em — no longer stretched */
+  font-weight: 500;
+  font-family: var(--font-body) !important;
+  font-size: 0.82rem !important;
+  padding: 8px 18px !important;
+  box-shadow: none !important;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+[data-theme="helm-lab"] .sn-publish-btn:hover {
+  background: rgba(184, 68, 58, 0.06) !important;
+  border-color: #b8443a !important;
+  color: #b8443a !important;
+}
+
+[data-theme="helm-lab"] .sn-publish-btn:active {
+  transform: translateY(1px);
+}
+
+
+/* ── Cancel button: hairline ink outline ──────────────────────────── */
+[data-theme="helm-lab"] .sn-cancel-btn {
+  background: transparent !important;
+  border: 1px solid rgba(29, 39, 51, 0.18) !important;
+  border-radius: 0 !important;
+  color: rgba(29, 39, 51, 0.52) !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: lowercase !important;
+  padding: 9px 18px !important;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+[data-theme="helm-lab"] .sn-cancel-btn:hover {
+  border-color: rgba(29, 39, 51, 0.38) !important;
+  color: #1d2733 !important;
+}
+
+
+/* ── SnSelect dropdown portal: squared washi paper ────────────────── */
+[data-theme="helm-lab"] .sn-portal-select {
+  background: rgba(238, 242, 246, 0.97) !important;
+  border: 1px solid rgba(29, 39, 51, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 20px rgba(29, 39, 51, 0.10), 0 1px 4px rgba(29, 39, 51, 0.06) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+[data-theme="helm-lab"] .sn-portal-select button {
+  border-radius: 0 !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.04em !important;
+  text-transform: lowercase !important;
+  color: rgba(29, 39, 51, 0.72) !important;
+}
+
+[data-theme="helm-lab"] .sn-portal-select button:hover {
+  background: rgba(29, 39, 51, 0.05) !important;
+  color: #1d2733 !important;
+}
+
+
+/* ── Composer (input area): washi paper — faint wash, ink bottom line ── */
+[data-theme="helm-lab"] .sn-composer {
+  background: rgba(238, 242, 246, 0.50) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(29, 39, 51, 0.16) !important;
+  border-radius: 0 !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Composer footer divider */
+[data-theme="helm-lab"] .sn-composer > div:last-child {
+  border-top-color: rgba(29, 39, 51, 0.10) !important;
+}
+
+/* Editor format toolbar — squared, ink hover */
+[data-theme="helm-lab"] .editor-toolbar-inner button {
+  border-radius: 0 !important;
+}
+
+[data-theme="helm-lab"] .editor-toolbar-sep {
+  background: rgba(29, 39, 51, 0.10) !important;
+}
+
+/* Collapsed child count badge */
+[data-theme="helm-lab"] .note-card-inner > div > div > div[style*="var(--bg-hover)"][style*="var(--radius)"] {
+  border-radius: 0 !important;
+  border-color: rgba(29, 39, 51, 0.12) !important;
+  background: transparent !important;
+  color: rgba(29, 39, 51, 0.45) !important;
+  font-family: var(--font-body) !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* ── Overview / Quests screen — koyomi scroll ──────────────────────── */
+/* ══════════════════════════════════════════════════════════════════ */
+
+/* Full-screen backdrop — same gradient as app */
+[data-theme="helm-lab"] .overview-screen {
+  background: var(--bg-page) !important;
+}
+
+[data-theme="helm-lab"] .ov-header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(29, 39, 51, 0.10) !important;
+}
+
+/* Back button */
+[data-theme="helm-lab"] .overview-back-btn {
+  color: rgba(29, 39, 51, 0.50) !important;
+}
+
+[data-theme="helm-lab"] .overview-back-btn:hover {
+  color: #1d2733 !important;
+}
+
+/* Header "Квесты" label */
+[data-theme="helm-lab"] .ov-header > span {
+  font-family: var(--font-body) !important;
+  text-transform: lowercase !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(29, 39, 51, 0.60) !important;
+}
+
+
+/* Hero avatar — ink square, not circle */
+[data-theme="helm-lab"] .ov-hero-avatar {
+  border-radius: 4px !important;
+  background: rgba(29, 39, 51, 0.07) !important;
+  border: 1px solid rgba(29, 39, 51, 0.20) !important;
+  color: #1d2733 !important;
+}
+
+/* LVL number — vermilion */
+[data-theme="helm-lab"] .overview-screen span[style*="var(--accent)"][style*="1.4rem"] {
+  color: #b8443a !important;
+}
+
+/* XP progress bars — ink stroke, no radius */
+[data-theme="helm-lab"] .ov-xp-bar {
+  border-radius: 0 !important;
+  background: rgba(29, 39, 51, 0.10) !important;
+}
+
+[data-theme="helm-lab"] .ov-xp-bar-fill {
+  border-radius: 0 !important;
+  background: rgba(29, 39, 51, 0.50) !important;
+}
+
+
+/* Section labels — lowercase, faded (chosen font) */
+[data-theme="helm-lab"] .overview-screen h2 {
+  font-family: var(--font-body) !important;
+  text-transform: lowercase !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(29, 39, 51, 0.45) !important;
+}
+
+
+/* Streak grid — ink grid lines, transparent cells */
+[data-theme="helm-lab"] .ov-streak-grid {
+  border-radius: 0 !important;
+  border-color: rgba(29, 39, 51, 0.10) !important;
+  background: rgba(29, 39, 51, 0.10) !important;
+}
+
+[data-theme="helm-lab"] .ov-streak-cell {
+  background: transparent !important;
+}
+
+/* Streak numbers */
+[data-theme="helm-lab"] .ov-streak-cell span[style*="1.4rem"] {
+  color: #1d2733 !important;
+}
+
+/* XP multiplier — moss green → ink, unless active */
+[data-theme="helm-lab"] .ov-streak-cell span[style*="#4ade80"] {
+  color: #6b7a5a !important;
+}
+
+
+/* Feed filter chips — ink outlined */
+[data-theme="helm-lab"] .ov-feed-filter-btn {
+  border-radius: 2px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.68rem !important;
+  letter-spacing: 0.04em !important;
+  background: transparent !important;
+  border-color: rgba(29, 39, 51, 0.22) !important;
+  color: rgba(29, 39, 51, 0.60) !important;
+  transition: all 120ms ease !important;
+}
+
+[data-theme="helm-lab"] .ov-feed-filter-btn:hover {
+  border-color: rgba(29, 39, 51, 0.45) !important;
+  color: #1d2733 !important;
+}
+
+[data-theme="helm-lab"] .ov-feed-filter-btn[data-active="1"] {
+  background: #1d2733 !important;
+  border-color: #1d2733 !important;
+  color: #eef2f6 !important;
+}
+
+
+/* Skill cards — transparent, no radius, ink border */
+[data-theme="helm-lab"] .ov-skill-card {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border-color: rgba(29, 39, 51, 0.12) !important;
+}
+
+/* Skill name */
+[data-theme="helm-lab"] .ov-skill-card span[style*="0.92rem"] {
+  color: #1d2733 !important;
+}
+
+/* XP count — vermilion */
+[data-theme="helm-lab"] .ov-skill-card span[style*="var(--accent)"] {
+  color: #b8443a !important;
+}
+
+
+/* Quest bucket label (ПРОСРОЧЕНО / БЕЗ ДАТЫ) */
+[data-theme="helm-lab"] .overview-screen div[style*="textTransform: 'uppercase'"][style*="0.65rem"] {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.10em !important;
+  text-transform: lowercase !important;
+}
+
+
+/* Quest items — no radius, transparent bg, ink border */
+[data-theme="helm-lab"] .ov-quest-item {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border-color: rgba(29, 39, 51, 0.10) !important;
+}
+
+[data-theme="helm-lab"] .ov-quest-item:hover {
+  background: rgba(29, 39, 51, 0.03) !important;
+  border-color: rgba(29, 39, 51, 0.22) !important;
+}
+
+/* Quest status dots — Edo palette. Red dot solid (translucent vermilion → salmon). */
+[data-theme="helm-lab"] .ov-quest-dot[data-status="todo"] {
+  background: #b8443a !important;
+}
+
+[data-theme="helm-lab"] .ov-quest-dot[data-status="doing"] {
+  background: rgba(58, 81, 105, 0.70) !important;
+}
+
+/* Skill/feed badges inside quest items */
+[data-theme="helm-lab"] .ov-skill-badge {
+  border-radius: 2px !important;
+  background: transparent !important;
+  border-color: rgba(184, 68, 58, 0.40) !important;
+  color: #9a3a30 !important;
+}
+
+[data-theme="helm-lab"] .overview-screen span[style*="FEED_BADGE"] {
+  border-radius: 2px !important;
+}
+
+
+/* ── Dashboard panel — washi paper, ink marginalia ─────────────── */
+[data-theme="helm-lab"] .dashboard-panel {
+  background: transparent !important;
+  border-right: 1px solid transparent !important;
+  border-image: linear-gradient(to bottom, transparent 0%, rgba(29, 39, 51, 0.14) 18%, rgba(29, 39, 51, 0.14) 82%, transparent 100%) 1 !important;
+}
+
+
+/* Readability: over the washi gradient the default faint ink (#6b7f93) drops
+   to ~3.4:1. Darken --text-faint *only inside the left panels* via the cascade
+   so secondary labels (pomodoro subtitle, "все →", feed actions) clear AA,
+   without flattening the faint tier elsewhere in the theme. */
+[data-theme="helm-lab"] .dashboard-panel,
+[data-theme="helm-lab"] .feeds-sidebar {
+  --text-faint: #50627a;
+}
+
+
+/* Dividers — ink hairlines, same weight as card strokes */
+[data-theme="helm-lab"] .sn-dash-divider {
+  background: rgba(29, 39, 51, 0.08) !important;
+}
+
+
+/* Stat rows — no rounded bg, ink text, zen palette dots */
+[data-theme="helm-lab"] .sn-dash-stat-row {
+  border-radius: 0 !important;
+  font-family: var(--font-body) !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row[data-active="1"] {
+  background: rgba(29, 39, 51, 0.05) !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row:hover {
+  background: rgba(29, 39, 51, 0.04) !important;
+}
+
+/* Status accent dots — Edo pigment palette.
+   Red dots are SOLID: at <1 alpha the vermilion blends with the light washi
+   into a salmon-orange, which reads as "orange". The cool dots (doing/done)
+   stay translucent — they don't warm-shift the same way. */
+[data-theme="helm-lab"] .sn-dash-stat-row[data-status="todo"] > div:first-child {
+  background: #b8443a !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row[data-status="doing"] > div:first-child {
+  background: rgba(58, 81, 105, 0.70) !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row[data-status="done"] > div:first-child {
+  background: rgba(107, 122, 90, 0.70) !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row[data-status="someday"] > div:first-child {
+  background: #b8443a !important;
+}
+
+/* Stat count numbers */
+[data-theme="helm-lab"] .sn-dash-stat-row span:last-child {
+  color: rgba(29, 39, 51, 0.72) !important;
+  font-weight: 500 !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-stat-row[data-status="todo"] span:last-child {
+  color: #9a3a30 !important;
+  font-weight: 600 !important;
+}
+
+
+/* Progress bar — thin ink stroke, vermilion fill when complete */
+[data-theme="helm-lab"] .sn-dash-progress > div:last-child {
+  border-radius: 0 !important;
+  background: rgba(29, 39, 51, 0.10) !important;
+}
+
+[data-theme="helm-lab"] .sn-dash-progress > div:last-child > div {
+  border-radius: 0 !important;
+  background: rgba(29, 39, 51, 0.35) !important;
+}
+
+
+/* Pomodoro section label — lowercase, faded ink (chosen font) */
+[data-theme="helm-lab"] .sn-dash-pomodoro > div:first-child > span:first-child {
+  font-family: var(--font-body) !important;
+  text-transform: lowercase !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(29, 39, 51, 0.50) !important;
+  font-weight: 400 !important;
+  font-size: 0.65rem !important;
+}
+
+
+/* Ring glow — suppress orange glow, zen has no halos */
+[data-theme="helm-lab"] .sn-dash-pomodoro > div[style*="box-shadow"] {
+  box-shadow: none !important;
+}
+
+
+/* Pomodoro timer digit — ink black in idle, keep phase colors when active */
+[data-theme="helm-lab"] .sn-pomodoro-ring ~ div span[style*="font-mono"] {
+  color: #1d2733 !important;
+}
+
+
+/* Quest log divider */
+[data-theme="helm-lab"] .dashboard-panel > div[style*="height: 1px"] {
+  background: rgba(29, 39, 51, 0.08) !important;
+}
+
+
+/* Helm: replace vertical line with a calligraphic ↳ arrow */
+[data-theme="helm-lab"] .note-depth-marker {
+  top: 12px;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  background: none;
+  transform: none;
+  border-radius: 0;
+}
+
+[data-theme="helm-lab"] .note-depth-marker::before {
+  content: '↳';
+  position: absolute;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: rgba(29, 39, 51, 0.35);
+  user-select: none;
+  pointer-events: none;
+}
+
+
+/* ── Helm mobile: washi chrome for the sticky toolbar + bottom tab bar ── */
+@media (max-width: 640px) {
+
+  /* Sticky feed toolbar — Helm keeps it transparent on desktop (floats over
+     the gradient), but on mobile the feed scrolls *under* the sticky bar and
+     the controls become unreadable. Restore a frosted washi backdrop. */
+  [data-theme="helm-lab"] .feed-toolbar {
+    background: rgba(227, 234, 241, 0.92) !important;
+    backdrop-filter: blur(10px) saturate(112%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(112%) !important;
+    border-bottom: 1px solid rgba(29, 39, 51, 0.10) !important;
+  }
+
+  /* Bottom tab bar — frosted washi panel with an ink hairline, instead of the
+     flat opaque slab. Labels follow the chosen font + a vermilion hanko stroke on the active
+     tab tie it into the sumi-e language. */
+  [data-theme="helm-lab"] .mobile-tab-bar {
+    background: rgba(227, 234, 241, 0.94) !important;
+    backdrop-filter: blur(14px) saturate(115%);
+    -webkit-backdrop-filter: blur(14px) saturate(115%);
+    border-top: 1px solid rgba(29, 39, 51, 0.16) !important;
+  }
+  [data-theme="helm-lab"] .mobile-tab-btn {
+    position: relative;
+    font-family: var(--font-body) !important;
+    letter-spacing: 0.10em !important;
+    color: rgba(29, 39, 51, 0.46) !important;
+  }
+  [data-theme="helm-lab"] .mobile-tab-btn.active {
+    color: #b8443a !important;
+  }
+  /* Hanko seal — short vermilion stroke marking the active tab */
+  [data-theme="helm-lab"] .mobile-tab-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22px;
+    height: 2px;
+    transform: translateX(-50%);
+    background: #b8443a;
+  }
+}
